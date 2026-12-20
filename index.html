@@ -1,0 +1,4235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corma Industries — Custom CNC Machining in Calgary (Unofficial Demo)</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS — NAVY, STEEL GREY, WHITE, ONE ORANGE ACCENT
+       100% Offline: System UI & Monospace font stacks, zero CDNs
+       ========================================================= */
+    :root {
+      --navy-950: #081220;
+      --navy-900: #0E1D33;
+      --navy-800: #172D4A;
+      --navy-700: #234066;
+
+      --steel-50: #F8FAFC;
+      --steel-100: #F1F5F9;
+      --steel-200: #E2E8F0;
+      --steel-300: #CBD5E1;
+      --steel-400: #94A3B8;
+      --steel-500: #64748B;
+      --steel-600: #475569;
+      --steel-700: #334155;
+
+      --white: #FFFFFF;
+
+      --orange: #EA580C;
+      --orange-hover: #C2410C;
+      --orange-soft: #FFF7ED;
+      --orange-border: #FDBA74;
+
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --success: #047857;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+
+      --info-bg: #F0F9FF;
+      --info-border: #BAE6FD;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(8, 18, 32, 0.06);
+      --shadow-md: 0 8px 24px -6px rgba(8, 18, 32, 0.10), 0 2px 6px rgba(8, 18, 32, 0.04);
+      --shadow-lg: 0 18px 42px -12px rgba(8, 18, 32, 0.16);
+      --max-width: 1440px;
+    }
+
+    /* =========================================================
+       BASE & RESET
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--navy-900);
+      background-color: var(--white);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, p, ul, ol, dl, dd {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--orange);
+      color: var(--white);
+      padding: 12px 18px;
+      font-weight: 600;
+      z-index: 999;
+      border-radius: 0 0 var(--radius-sm) 0;
+    }
+
+    .skip-link:focus {
+      left: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       LAYOUT UTILITIES
+       ========================================================= */
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        padding-left: 48px;
+        padding-right: 48px;
+      }
+    }
+
+    .section {
+      padding-top: 56px;
+      padding-bottom: 56px;
+    }
+
+    @media (min-width: 768px) {
+      .section {
+        padding-top: 76px;
+        padding-bottom: 76px;
+      }
+    }
+
+    .section-muted {
+      background-color: var(--steel-50);
+      border-top: 1px solid var(--steel-200);
+      border-bottom: 1px solid var(--steel-200);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .page-title {
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--white);
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--navy-900);
+    }
+
+    .lead {
+      font-size: 1.075rem;
+      color: var(--steel-600);
+      line-height: 1.65;
+      max-width: 66ch;
+    }
+
+    /* =========================================================
+       BUTTONS & BADGES
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      text-align: center;
+      line-height: 1.2;
+      min-height: 44px;
+    }
+
+    .btn-primary {
+      background-color: var(--orange);
+      color: var(--white);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--orange-hover);
+    }
+
+    .btn-navy {
+      background-color: var(--navy-900);
+      color: var(--white);
+    }
+
+    .btn-navy:hover {
+      background-color: var(--navy-800);
+    }
+
+    .btn-secondary {
+      background-color: var(--white);
+      color: var(--navy-900);
+      border-color: var(--steel-300);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--steel-100);
+      border-color: var(--steel-400);
+    }
+
+    .btn-ghost-dark {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-ghost-dark:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-subtle {
+      background-color: transparent;
+      color: var(--steel-600);
+      border-color: transparent;
+    }
+
+    .btn-subtle:hover {
+      background-color: var(--steel-100);
+      color: var(--navy-900);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.8125rem;
+      min-height: 36px;
+    }
+
+    .demo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background-color: var(--steel-100);
+      color: var(--steel-700);
+      border: 1px solid var(--steel-200);
+      white-space: nowrap;
+    }
+
+    .demo-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--orange);
+      flex-shrink: 0;
+    }
+
+    .demo-pill-dark {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--steel-200);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    /* =========================================================
+       STICKY HEADER & BUYER NAVIGATION
+       ========================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--steel-200);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      gap: 16px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy-900);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 8px;
+      height: 26px;
+      background-color: var(--orange);
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (min-width: 1080px) {
+      .desktop-nav {
+        display: flex;
+      }
+    }
+
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--steel-700);
+      transition: color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--navy-900);
+      background-color: var(--steel-100);
+    }
+
+    .nav-link[aria-current="page"] {
+      color: var(--navy-900);
+      background-color: var(--steel-100);
+      box-shadow: inset 0 -2px 0 var(--orange);
+    }
+
+    .header-cta {
+      margin-left: 8px;
+      padding: 9px 16px;
+      min-height: 38px;
+      font-size: 0.875rem;
+    }
+
+    .mobile-menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--steel-200);
+      background-color: var(--white);
+      color: var(--navy-900);
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-toggle:hover {
+      background-color: var(--steel-100);
+    }
+
+    @media (min-width: 1080px) {
+      .mobile-menu-toggle {
+        display: none;
+      }
+    }
+
+    .mobile-drawer {
+      border-top: 1px solid var(--steel-200);
+      background-color: var(--white);
+      padding: 14px 20px 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (min-width: 1080px) {
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    .mobile-drawer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mobile-drawer .nav-link {
+      display: block;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+    }
+
+    /* =========================================================
+       PAGE VIEW WRAPPER & HERO / PAGE HEADERS
+       ========================================================= */
+    main {
+      flex: 1 0 auto;
+    }
+
+    .page-view {
+      animation: viewEnter 180ms ease-out;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dark-band {
+      background-color: var(--navy-900);
+      background-image:
+        radial-gradient(ellipse 75% 60% at 85% 15%, rgba(35, 64, 102, 0.55), transparent 65%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: var(--white);
+      border-bottom: 1px solid var(--navy-800);
+    }
+
+    .page-header-band {
+      padding-top: 44px;
+      padding-bottom: 44px;
+    }
+
+    .page-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .page-header-band p.header-sub {
+      margin-top: 12px;
+      font-size: 1.05rem;
+      color: var(--steel-200);
+      max-width: 66ch;
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       HOME HERO
+       ========================================================= */
+    .hero-band {
+      padding-top: 56px;
+      padding-bottom: 64px;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-band {
+        padding-top: 84px;
+        padding-bottom: 88px;
+      }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 56px;
+      }
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .location-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--steel-200);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-sentence {
+      font-size: 1.15rem;
+      color: var(--steel-200);
+      line-height: 1.6;
+      max-width: 56ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    .hero-specs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.875rem;
+      color: var(--steel-300);
+    }
+
+    @media (min-width: 640px) {
+      .hero-specs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .hero-spec-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .blueprint-card {
+      background-color: var(--navy-950);
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .blueprint-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--steel-300);
+    }
+
+    .blueprint-footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--steel-300);
+    }
+
+    /* =========================================================
+       GRIDS & CARDS
+       ========================================================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .card {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .card-hover {
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .card-hover:hover {
+      border-color: var(--steel-300);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background-color: var(--navy-900);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .code-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--steel-500);
+      letter-spacing: 0.04em;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--steel-600);
+      font-size: 0.95rem;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--orange);
+    }
+
+    .card-link:hover {
+      color: var(--orange-hover);
+      text-decoration: underline;
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    @media (min-width: 900px) {
+      .section-head-split {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    /* =========================================================
+       CAPABILITIES PAGE DETAIL BLOCKS
+       ========================================================= */
+    .capability-block {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 960px) {
+      .capability-block {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .capability-visual {
+      background-color: var(--navy-950);
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+      background-size: 18px 18px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--steel-200);
+    }
+
+    .capability-body {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .capability-body {
+        padding: 36px;
+      }
+    }
+
+    .capability-columns {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 700px) {
+      .capability-columns {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sub-box {
+      background-color: var(--steel-50);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .sub-box h4 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy-900);
+      margin-bottom: 10px;
+    }
+
+    .clean-list {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.925rem;
+      color: var(--steel-700);
+    }
+
+    .clean-list li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--orange);
+    }
+
+    .stack-lg {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* =========================================================
+       EXAMPLE PROJECTS CARDS
+       ========================================================= */
+    .notice-banner {
+      background-color: var(--orange-soft);
+      border: 1px solid var(--orange-border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      color: var(--navy-900);
+      font-size: 0.9375rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .project-card {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-diagram {
+      background-color: var(--navy-950);
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+      background-size: 18px 18px;
+      padding: 20px;
+      border-bottom: 1px solid var(--steel-200);
+    }
+
+    .project-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .fictional-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--steel-100);
+      border: 1px solid var(--steel-300);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--steel-700);
+      text-transform: uppercase;
+    }
+
+    .spec-dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px;
+      background-color: var(--steel-50);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-md);
+    }
+
+    .spec-dl dt {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--steel-500);
+      margin-bottom: 2px;
+    }
+
+    .spec-dl dd {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    /* =========================================================
+       HOW IT WORKS & FAQ
+       ========================================================= */
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background-color: var(--orange-soft);
+      border: 1px solid var(--orange-border);
+      color: var(--orange);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .callout-dark {
+      background-color: var(--navy-900);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 28px;
+      border: 1px solid var(--navy-800);
+    }
+
+    @media (min-width: 820px) {
+      .callout-dark {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 920px;
+    }
+
+    .faq-item {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 18px 22px;
+      font-weight: 700;
+      color: var(--navy-900);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--orange);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+    }
+
+    .faq-answer {
+      padding: 0 22px 20px;
+      color: var(--steel-600);
+      font-size: 0.95rem;
+      border-top: 1px solid var(--steel-100);
+      padding-top: 14px;
+    }
+
+    /* =========================================================
+       REQUEST A QUOTE FORM & EMAIL PREVIEW
+       ========================================================= */
+    .quote-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .quote-layout {
+        grid-template-columns: 360px 1fr;
+        gap: 40px;
+      }
+    }
+
+    .quote-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .quote-sidebar {
+        position: sticky;
+        top: 94px;
+      }
+    }
+
+    .form-panel {
+      background-color: var(--steel-50);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    @media (min-width: 640px) {
+      .form-panel {
+        padding: 34px;
+      }
+    }
+
+    .form-group-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--steel-600);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--steel-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Three-path quote starter cards */
+    .path-selector-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .path-selector-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .path-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--steel-300);
+      background-color: var(--white);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .path-card:hover {
+      border-color: var(--navy-700);
+    }
+
+    .path-card.is-selected {
+      border-color: var(--navy-900);
+      background-color: var(--white);
+      box-shadow: inset 0 0 0 1px var(--navy-900), 0 4px 12px rgba(8, 18, 32, 0.08);
+    }
+
+    .path-card input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--orange);
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .path-card-title {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      line-height: 1.3;
+    }
+
+    .path-card-desc {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--steel-500);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .col-span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--navy-900);
+      margin-bottom: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .field-label-row .field-label {
+      margin-bottom: 0;
+    }
+
+    .req-star {
+      color: var(--orange);
+    }
+
+    .optional-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--steel-500);
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--steel-300);
+      background-color: var(--white);
+      color: var(--navy-900);
+      font-size: 0.9375rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(35, 64, 102, 0.12);
+      outline: none;
+    }
+
+    .field-input.is-invalid,
+    .field-textarea.is-invalid,
+    .dropzone.is-invalid {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .field-error {
+      margin-top: 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .field-hint {
+      margin-top: 5px;
+      font-size: 0.8125rem;
+      color: var(--steel-500);
+    }
+
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--navy-900);
+      cursor: pointer;
+    }
+
+    .inline-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--orange);
+      flex-shrink: 0;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--steel-300);
+      border-radius: var(--radius-md);
+      background-color: var(--white);
+      padding: 18px 20px;
+    }
+
+    .dropzone-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .dropzone-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .selected-file-bar {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--steel-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filename-display {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--navy-900);
+      word-break: break-all;
+    }
+
+    /* Collapsed Additional Requirements */
+    .additional-reqs {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .additional-reqs summary {
+      padding: 15px 18px;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--navy-900);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .additional-reqs summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .additional-reqs summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    .additional-reqs[open] summary::after {
+      content: "−";
+    }
+
+    .additional-reqs-body {
+      padding: 18px;
+      border-top: 1px solid var(--steel-200);
+      background-color: var(--steel-50);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .error-summary {
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      color: var(--danger);
+      margin-bottom: 20px;
+    }
+
+    .error-summary ul {
+      margin-top: 8px;
+      padding-left: 20px;
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-toast {
+      background-color: var(--orange-soft);
+      border: 1px solid var(--orange-border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      color: var(--navy-900);
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .form-actions {
+      padding-top: 18px;
+      border-top: 1px solid var(--steel-200);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-actions {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .form-actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Realistic Staff Email Preview Panel */
+    .email-preview-panel {
+      background-color: var(--white);
+      border: 2px solid var(--navy-900);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .email-preview-topbar {
+      background-color: var(--navy-900);
+      color: var(--white);
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .email-envelope {
+      background-color: var(--steel-50);
+      border-bottom: 1px solid var(--steel-200);
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.875rem;
+    }
+
+    .email-header-line {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      align-items: baseline;
+    }
+
+    .email-header-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--steel-500);
+    }
+
+    .email-header-val {
+      color: var(--navy-900);
+      word-break: break-word;
+    }
+
+    .email-subject-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    .email-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .email-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.925rem;
+    }
+
+    .email-table th,
+    .email-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--steel-200);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .email-table th {
+      width: 36%;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--steel-500);
+      background-color: var(--steel-50);
+    }
+
+    .email-table td {
+      font-weight: 600;
+      color: var(--navy-900);
+      word-break: break-word;
+    }
+
+    .email-callout {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--orange-soft);
+      border: 1px solid var(--orange-border);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+
+    .email-note-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--steel-50);
+      border: 1px solid var(--steel-200);
+      font-size: 0.925rem;
+      color: var(--navy-900);
+      white-space: pre-line;
+    }
+
+    .preview-actions {
+      padding: 18px 24px;
+      background-color: var(--steel-50);
+      border-top: 1px solid var(--steel-200);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* =========================================================
+       SHOP DASHBOARD DEMO (SEPARATE VIEW)
+       ========================================================= */
+    .dashboard-bg {
+      background-color: var(--steel-100);
+      min-height: calc(100vh - 150px);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--steel-500);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-top: 6px;
+    }
+
+    .kpi-value.accent { color: var(--orange); }
+    .kpi-value.success { color: var(--success); }
+
+    .toolbar {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 860px) {
+      .toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--steel-200);
+      background-color: var(--steel-100);
+      color: var(--steel-700);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      min-height: 36px;
+    }
+
+    .filter-btn:hover {
+      background-color: var(--steel-200);
+    }
+
+    .filter-btn.is-active {
+      background-color: var(--navy-900);
+      border-color: var(--navy-900);
+      color: var(--white);
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 1120px) {
+      .dashboard-split {
+        grid-template-columns: 1.35fr 0.95fr;
+      }
+    }
+
+    .table-card {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--steel-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .queue-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .queue-table th {
+      background-color: var(--steel-50);
+      border-bottom: 1px solid var(--steel-200);
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--steel-500);
+      white-space: nowrap;
+    }
+
+    .queue-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--steel-200);
+      vertical-align: top;
+    }
+
+    .queue-table tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .queue-table tbody tr:hover {
+      background-color: var(--steel-50);
+    }
+
+    .queue-table tbody tr.is-selected {
+      background-color: var(--orange-soft);
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background-color: var(--steel-100);
+      color: var(--navy-800);
+      border: 1px solid var(--steel-300);
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-new {
+      background-color: var(--orange-soft);
+      color: var(--orange);
+      border-color: var(--orange-border);
+    }
+
+    .status-review {
+      background-color: var(--info-bg);
+      color: var(--navy-800);
+      border-color: var(--info-border);
+    }
+
+    .status-ready {
+      background-color: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .inspector-card {
+      background-color: var(--white);
+      border: 1px solid var(--steel-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (min-width: 1120px) {
+      .inspector-card {
+        position: sticky;
+        top: 90px;
+      }
+    }
+
+    .inspector-head {
+      background-color: var(--navy-900);
+      color: var(--white);
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .inspector-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .status-action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-toggle-btn {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--steel-300);
+      background-color: var(--white);
+      color: var(--navy-900);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      min-height: 40px;
+    }
+
+    .status-toggle-btn:hover {
+      background-color: var(--steel-100);
+    }
+
+    .status-toggle-btn.is-current {
+      background-color: var(--navy-900);
+      border-color: var(--navy-900);
+      color: var(--white);
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+    .site-footer {
+      background-color: var(--navy-950);
+      color: var(--steel-300);
+      border-top: 1px solid var(--navy-800);
+      padding: 32px 0;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--white);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- =========================================================
+       PERSISTENT HEADER — BUYER NAVIGATION ONLY
+       ========================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="#home" class="brand-link" aria-label="Corma Industries Home">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Corma Industries</span>
+        </a>
+        <span class="demo-pill" aria-label="Unofficial demo, nothing is sent">
+          <span class="demo-pill-dot" aria-hidden="true"></span>
+          Unofficial demo · Nothing is sent
+        </span>
+      </div>
+
+      <!-- Desktop Buyer Navigation -->
+      <nav class="desktop-nav" aria-label="Primary">
+        <a href="#home" class="nav-link" data-nav="home">Home</a>
+        <a href="#capabilities" class="nav-link" data-nav="capabilities">Capabilities</a>
+        <a href="#examples" class="nav-link" data-nav="examples">Example Projects</a>
+        <a href="#how-it-works" class="nav-link" data-nav="how-it-works">How It Works &amp; FAQ</a>
+        <a href="#about" class="nav-link" data-nav="about">About &amp; Contact</a>
+        <a href="#quote" class="btn btn-primary header-cta" data-nav="quote">Request a Quote</a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        class="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="Toggle navigation menu"
+      >
+        <svg id="icon-menu-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="icon-menu-close" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" d="M6 6l12 12M18 6l-12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Buyer Navigation Drawer -->
+    <nav id="mobile-drawer" class="mobile-drawer hidden" aria-label="Mobile Primary">
+      <div class="mobile-drawer-list">
+        <a href="#home" class="nav-link mobile-nav-link" data-nav="home">Home</a>
+        <a href="#capabilities" class="nav-link mobile-nav-link" data-nav="capabilities">Capabilities</a>
+        <a href="#examples" class="nav-link mobile-nav-link" data-nav="examples">Example Projects</a>
+        <a href="#how-it-works" class="nav-link mobile-nav-link" data-nav="how-it-works">How It Works &amp; FAQ</a>
+        <a href="#about" class="nav-link mobile-nav-link" data-nav="about">About &amp; Contact</a>
+        <a href="#quote" class="btn btn-primary mobile-nav-link" data-nav="quote" style="margin-top: 6px;">Request a Quote</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+
+    <!-- =========================================================
+         PAGE 1: HOME (#home)
+         ========================================================= -->
+    <section id="view-home" class="page-view" data-view="home" aria-labelledby="home-heading">
+      <div class="dark-band hero-band">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="hero-meta-row">
+              <span class="location-tag">Southeast Calgary, Alberta</span>
+              <span class="demo-pill demo-pill-dark">
+                <span class="demo-pill-dot" aria-hidden="true"></span>
+                Unofficial demo · Nothing is sent
+              </span>
+            </div>
+
+            <h1 id="home-heading" class="page-title">Custom CNC Machining in Calgary.</h1>
+
+            <p class="hero-sentence">
+              Corma Industries machines custom CNC parts, prototypes, and production runs for industrial buyers—start with a drawing, a physical sample, or a repeat order.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#quote" class="btn btn-primary">
+                Request a Quote
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                </svg>
+              </a>
+              <a href="#capabilities" class="btn btn-ghost-dark">Explore Capabilities</a>
+            </div>
+
+            <div class="hero-specs">
+              <div class="hero-spec-item">
+                <span class="demo-pill-dot" aria-hidden="true"></span>
+                <span>Drawing, sample, or reorder</span>
+              </div>
+              <div class="hero-spec-item">
+                <span class="demo-pill-dot" aria-hidden="true"></span>
+                <span>No separate drawing email</span>
+              </div>
+              <div class="hero-spec-item">
+                <span class="demo-pill-dot" aria-hidden="true"></span>
+                <span>Reviewed directly by the shop</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical Machining Blueprint Illustration (Original SVG) -->
+          <div class="blueprint-card">
+            <div class="blueprint-header">
+              <span>DRAWING PACKAGE // QUOTE INPUT</span>
+              <span style="color: var(--orange); font-weight: 700;">PDF · DXF · STEP</span>
+            </div>
+            <svg viewBox="0 0 500 250" width="100%" height="auto" role="img" aria-label="Technical drawing of a custom machined mounting bracket">
+              <defs>
+                <linearGradient id="partMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#234066" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#0E1D33" stop-opacity="0.95" />
+                </linearGradient>
+              </defs>
+              <line x1="195" y1="18" x2="195" y2="215" stroke="#334155" stroke-width="1" stroke-dasharray="6 4" />
+              <line x1="20" y1="122" x2="375" y2="122" stroke="#334155" stroke-width="1" stroke-dasharray="6 4" />
+              <path d="M 55 58 L 335 58 L 348 71 L 348 173 L 335 186 L 268 186 L 248 160 L 142 160 L 122 186 L 55 186 L 42 173 L 42 71 Z" fill="url(#partMetal)" stroke="#E2E8F0" stroke-width="2" stroke-linejoin="round" />
+              <rect x="138" y="84" width="114" height="54" rx="8" fill="#081220" stroke="#94A3B8" stroke-width="1.6" />
+              <circle cx="88" cy="122" r="15" fill="#081220" stroke="#F8FAFC" stroke-width="2" />
+              <circle cx="88" cy="122" r="23" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3" />
+              <circle cx="302" cy="122" r="15" fill="#081220" stroke="#F8FAFC" stroke-width="2" />
+              <circle cx="302" cy="122" r="23" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3" />
+              <path d="M 408 58 L 456 58 L 456 186 L 408 186 L 408 156 L 430 156 L 430 88 L 408 88 Z" fill="url(#partMetal)" stroke="#CBD5E1" stroke-width="1.8" stroke-linejoin="round" />
+              <text x="432" y="206" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="9">SIDE VIEW</text>
+              <line x1="42" y1="34" x2="348" y2="34" stroke="#EA580C" stroke-width="1.4" />
+              <line x1="42" y1="26" x2="42" y2="52" stroke="#EA580C" stroke-width="1.1" />
+              <line x1="348" y1="26" x2="348" y2="52" stroke="#EA580C" stroke-width="1.1" />
+              <rect x="148" y="23" width="94" height="20" rx="4" fill="#081220" stroke="#EA580C" stroke-width="1" />
+              <text x="195" y="36" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-size="9.5">OVERALL LENGTH</text>
+              <rect x="20" y="218" width="460" height="24" rx="4" fill="#0E1D33" stroke="#234066" stroke-width="1" />
+              <text x="32" y="234" fill="#CBD5E1" font-family="monospace" font-size="9.5">DRAWING · SAMPLE / SKETCH · REPEAT ORDER</text>
+              <text x="392" y="234" fill="#EA580C" font-family="monospace" font-size="9.5">SHOP REVIEW</text>
+            </svg>
+            <div class="blueprint-footer">
+              <span>Start with what you have—CAD, sample, or quote ref.</span>
+              <span style="font-family: var(--font-mono); color: var(--white);">3 guided paths</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home: Three Capabilities Summary -->
+      <div class="section">
+        <div class="container">
+          <div class="section-head section-head-split">
+            <div>
+              <span class="eyebrow">01 // Capabilities</span>
+              <h2 class="section-title">Three Ways Buyers Work With the Shop</h2>
+            </div>
+            <p class="lead">
+              Whether you need a single replacement component, a test prototype, or a repeat batch, start with a clear quote request.
+            </p>
+          </div>
+
+          <div class="grid-3">
+            <article class="card card-hover">
+              <div>
+                <div class="card-top-row">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="4" y="4" width="16" height="16" rx="2" />
+                      <circle cx="12" cy="12" r="3.5" />
+                      <path stroke-linecap="round" d="M12 4v2m0 12v2M4 12h2m12 0h2" />
+                    </svg>
+                  </div>
+                  <span class="code-tag">CAP-01</span>
+                </div>
+                <h3>Custom CNC Parts</h3>
+                <p>One-off components, replacement hardware, and custom machined parts made from your drawing or a physical sample.</p>
+              </div>
+              <a href="#capabilities" class="card-link">See details &rarr;</a>
+            </article>
+
+            <article class="card card-hover">
+              <div>
+                <div class="card-top-row">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
+                    </svg>
+                  </div>
+                  <span class="code-tag">CAP-02</span>
+                </div>
+                <h3>Prototyping</h3>
+                <p>Early-stage parts machined to verify fit, assembly, and function before committing to a larger order.</p>
+              </div>
+              <a href="#capabilities" class="card-link">See details &rarr;</a>
+            </article>
+
+            <article class="card card-hover">
+              <div>
+                <div class="card-top-row">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5-8 4.5-8-4.5L12 3z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5" />
+                    </svg>
+                  </div>
+                  <span class="code-tag">CAP-03</span>
+                </div>
+                <h3>Production Runs</h3>
+                <p>Repeat batches and multi-part runs supporting ongoing industrial equipment, assemblies, and inventory.</p>
+              </div>
+              <a href="#capabilities" class="card-link">See details &rarr;</a>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home: Bottom CTA Strip -->
+      <div class="section section-muted">
+        <div class="container">
+          <div class="callout-dark" style="margin-top: 0;">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 6px;">Ready to Quote</span>
+              <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--white);">Start with a drawing, a sample, or a previous order.</h2>
+              <p style="color: var(--steel-300); margin-top: 6px; max-width: 60ch;">
+                Try submitting a structured quote request—or load a one-click fictional example—to preview the exact email staff would receive.
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; flex-shrink: 0;">
+              <a href="#quote" class="btn btn-primary">Request a Quote</a>
+              <button type="button" class="btn btn-ghost-dark" data-open-quote-path="sample">Sample Replication</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 2: CAPABILITIES (#capabilities)
+         ========================================================= -->
+    <section id="view-capabilities" class="page-view hidden" data-view="capabilities" aria-labelledby="capabilities-heading">
+      <div class="dark-band page-header-band">
+        <div class="container">
+          <div class="page-header-top">
+            <span class="eyebrow" style="margin: 0;">Capabilities</span>
+            <span class="demo-pill demo-pill-dark">
+              <span class="demo-pill-dot" aria-hidden="true"></span>
+              Unofficial demo · Nothing is sent
+            </span>
+          </div>
+          <h1 id="capabilities-heading" class="page-title">Machining Capabilities</h1>
+          <p class="header-sub">
+            Plain guidance on when to choose custom CNC parts, prototyping, or production runs—and what details help the shop prepare an accurate quote.
+          </p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container stack-lg">
+
+          <!-- Capability 1: Custom CNC Parts -->
+          <article class="capability-block">
+            <div class="capability-visual">
+              <span class="code-tag" style="color: var(--orange);">01 // CUSTOM CNC PARTS</span>
+              <svg viewBox="0 0 260 150" width="100%" height="auto" role="img" aria-label="Line diagram of a custom CNC machined block with mounting holes">
+                <rect x="35" y="25" width="190" height="100" rx="8" fill="#172D4A" stroke="#E2E8F0" stroke-width="2" />
+                <circle cx="70" cy="55" r="10" fill="#081220" stroke="#F8FAFC" stroke-width="1.6" />
+                <circle cx="190" cy="55" r="10" fill="#081220" stroke="#F8FAFC" stroke-width="1.6" />
+                <circle cx="70" cy="95" r="10" fill="#081220" stroke="#F8FAFC" stroke-width="1.6" />
+                <circle cx="190" cy="95" r="10" fill="#081220" stroke="#F8FAFC" stroke-width="1.6" />
+                <rect x="102" y="50" width="56" height="50" rx="4" fill="#081220" stroke="#EA580C" stroke-width="1.6" />
+              </svg>
+              <span style="font-size: 12px; color: var(--steel-300);">Built to your drawing—or replicated from an existing sample part.</span>
+            </div>
+            <div class="capability-body">
+              <div>
+                <h2 class="section-title" style="font-size: 1.65rem;">Custom CNC Parts &amp; Sample Replication</h2>
+                <p class="lead" style="margin-top: 8px; font-size: 0.98rem;">
+                  Machined components produced to match your drawing, mounting requirements, or a worn replacement sample.
+                </p>
+              </div>
+              <div class="capability-columns">
+                <div class="sub-box">
+                  <h4>When to choose this</h4>
+                  <ul class="clean-list">
+                    <li>You need a one-off or low-volume replacement part that cannot be bought off the shelf.</li>
+                    <li>You have custom brackets, housings, adapters, or plates designed for specific equipment.</li>
+                    <li>You only have a physical sample or sketch and need the shop to replicate a worn part.</li>
+                  </ul>
+                </div>
+                <div class="sub-box">
+                  <h4>What to provide for a quote</h4>
+                  <ul class="clean-list">
+                    <li>A PDF, DXF, or STEP drawing—or choose the sample/sketch path if no CAD file exists.</li>
+                    <li>Material choice, or select “Not sure” and describe how the part is used.</li>
+                    <li>Exact quantity and your target delivery date.</li>
+                  </ul>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button type="button" class="btn btn-primary btn-sm" data-open-quote-path="drawing">Request a Custom Part Quote</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-open-quote-path="sample">Sample Replication</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Capability 2: Prototyping -->
+          <article class="capability-block">
+            <div class="capability-visual">
+              <span class="code-tag" style="color: var(--orange);">02 // PROTOTYPING</span>
+              <svg viewBox="0 0 260 150" width="100%" height="auto" role="img" aria-label="Line diagram of a machined prototype flange with bolt pattern">
+                <circle cx="130" cy="75" r="56" fill="#172D4A" stroke="#E2E8F0" stroke-width="2" />
+                <circle cx="130" cy="75" r="24" fill="#081220" stroke="#EA580C" stroke-width="1.8" />
+                <circle cx="130" cy="75" r="40" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="4 3" />
+                <circle cx="130" cy="35" r="5" fill="#081220" stroke="#F8FAFC" stroke-width="1.5" />
+                <circle cx="170" cy="75" r="5" fill="#081220" stroke="#F8FAFC" stroke-width="1.5" />
+                <circle cx="130" cy="115" r="5" fill="#081220" stroke="#F8FAFC" stroke-width="1.5" />
+                <circle cx="90" cy="75" r="5" fill="#081220" stroke="#F8FAFC" stroke-width="1.5" />
+              </svg>
+              <span style="font-size: 12px; color: var(--steel-300);">Test fit and assembly before locking in larger quantities.</span>
+            </div>
+            <div class="capability-body">
+              <div>
+                <h2 class="section-title" style="font-size: 1.65rem;">Prototyping</h2>
+                <p class="lead" style="margin-top: 8px; font-size: 0.98rem;">
+                  Small-quantity test parts for engineering checks, physical fitment, and design iteration prior to production.
+                </p>
+              </div>
+              <div class="capability-columns">
+                <div class="sub-box">
+                  <h4>When to choose this</h4>
+                  <ul class="clean-list">
+                    <li>You want to verify clearances, bolt patterns, and assembly fit before ordering a batch.</li>
+                    <li>Your design may go through revisions after field or bench testing.</li>
+                    <li>You want early shop feedback on features that could simplify future runs.</li>
+                  </ul>
+                </div>
+                <div class="sub-box">
+                  <h4>What to provide for a quote</h4>
+                  <ul class="clean-list">
+                    <li>Current drawing revision—or start from a sketch if the CAD is still in progress.</li>
+                    <li>Prototype quantity and whether you expect a follow-up batch later.</li>
+                    <li>Preferred material and any notes on critical mating surfaces.</li>
+                  </ul>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="btn btn-primary btn-sm" data-open-quote-path="drawing">Request a Prototype Quote</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Capability 3: Production Runs -->
+          <article class="capability-block">
+            <div class="capability-visual">
+              <span class="code-tag" style="color: var(--orange);">03 // PRODUCTION RUNS</span>
+              <svg viewBox="0 0 260 150" width="100%" height="auto" role="img" aria-label="Line diagram representing repeated machined spacer collars in a production batch">
+                <g transform="translate(26, 35)">
+                  <rect x="0" y="18" width="52" height="58" rx="6" fill="#172D4A" stroke="#CBD5E1" stroke-width="1.8" />
+                  <ellipse cx="26" cy="18" rx="26" ry="8" fill="#234066" stroke="#E2E8F0" stroke-width="1.6" />
+                  <ellipse cx="26" cy="18" rx="11" ry="3.5" fill="#081220" stroke="#EA580C" stroke-width="1.4" />
+                </g>
+                <g transform="translate(104, 35)">
+                  <rect x="0" y="18" width="52" height="58" rx="6" fill="#172D4A" stroke="#CBD5E1" stroke-width="1.8" />
+                  <ellipse cx="26" cy="18" rx="26" ry="8" fill="#234066" stroke="#E2E8F0" stroke-width="1.6" />
+                  <ellipse cx="26" cy="18" rx="11" ry="3.5" fill="#081220" stroke="#EA580C" stroke-width="1.4" />
+                </g>
+                <g transform="translate(182, 35)">
+                  <rect x="0" y="18" width="52" height="58" rx="6" fill="#172D4A" stroke="#CBD5E1" stroke-width="1.8" />
+                  <ellipse cx="26" cy="18" rx="26" ry="8" fill="#234066" stroke="#E2E8F0" stroke-width="1.6" />
+                  <ellipse cx="26" cy="18" rx="11" ry="3.5" fill="#081220" stroke="#EA580C" stroke-width="1.4" />
+                </g>
+              </svg>
+              <span style="font-size: 12px; color: var(--steel-300);">Consistent multi-piece batches for ongoing industrial supply.</span>
+            </div>
+            <div class="capability-body">
+              <div>
+                <h2 class="section-title" style="font-size: 1.65rem;">Production Runs</h2>
+                <p class="lead" style="margin-top: 8px; font-size: 0.98rem;">
+                  Scheduled batch machining for finalized drawings that support assemblies, equipment builds, or restocking.
+                </p>
+              </div>
+              <div class="capability-columns">
+                <div class="sub-box">
+                  <h4>When to choose this</h4>
+                  <ul class="clean-list">
+                    <li>Your drawing is finalized and you need repeatable parts across dozens or hundreds of units.</li>
+                    <li>You are ordering recurring components for an ongoing product line or maintenance stock.</li>
+                    <li>You want to reorder a previously quoted part without resending the same drawing.</li>
+                  </ul>
+                </div>
+                <div class="sub-box">
+                  <h4>What to provide for a quote</h4>
+                  <ul class="clean-list">
+                    <li>Finalized PDF, DXF, or STEP drawing with revision—or a previous quote/part number for reorders.</li>
+                    <li>Batch quantity and target delivery date.</li>
+                    <li>Any optional finish, inspection, or material test report requests.</li>
+                  </ul>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button type="button" class="btn btn-primary btn-sm" data-open-quote-path="drawing">Request a Production Quote</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-open-quote-path="reorder">Reorder a Previous Part</button>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 3: EXAMPLE PROJECTS (#examples)
+         ========================================================= -->
+    <section id="view-examples" class="page-view hidden" data-view="examples" aria-labelledby="examples-heading">
+      <div class="dark-band page-header-band">
+        <div class="container">
+          <div class="page-header-top">
+            <span class="eyebrow" style="margin: 0;">Example Projects</span>
+            <span class="demo-pill demo-pill-dark">
+              <span class="demo-pill-dot" aria-hidden="true"></span>
+              Unofficial demo · Nothing is sent
+            </span>
+          </div>
+          <h1 id="examples-heading" class="page-title">Sample Machining Scenarios</h1>
+          <p class="header-sub">
+            Three fictional examples showing the kind of part details, material, and quantity a buyer includes when requesting a CNC quote.
+          </p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div class="notice-banner" role="note">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path stroke-linecap="round" d="M12 8v4m0 4h.01" />
+            </svg>
+            <div>
+              <strong>Fictional sample projects only:</strong> These three items are illustrative scenarios created by Penney Paul Gosala to demonstrate the quote workflow. They are not presented as real past Corma Industries jobs or client orders.
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <!-- Example 1: Aluminum Mounting Brackets -->
+            <article class="project-card">
+              <div class="project-diagram">
+                <svg viewBox="0 0 320 150" width="100%" height="auto" role="img" aria-label="Illustration of an aluminum mounting bracket">
+                  <path d="M 40 35 L 280 35 L 290 45 L 290 112 L 280 122 L 222 122 L 206 102 L 114 102 L 98 122 L 40 122 L 30 112 L 30 45 Z" fill="#172D4A" stroke="#E2E8F0" stroke-width="2" />
+                  <rect x="115" y="54" width="90" height="34" rx="5" fill="#081220" stroke="#EA580C" stroke-width="1.5" />
+                  <circle cx="68" cy="78" r="11" fill="#081220" stroke="#F8FAFC" stroke-width="1.8" />
+                  <circle cx="252" cy="78" r="11" fill="#081220" stroke="#F8FAFC" stroke-width="1.8" />
+                </svg>
+              </div>
+              <div class="project-body">
+                <span class="fictional-badge">Fictional Example 01</span>
+                <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--navy-900);">Aluminum Mounting Brackets</h2>
+                <dl class="spec-dl">
+                  <div>
+                    <dt>Part</dt>
+                    <dd>Mounting Bracket (Rev B)</dd>
+                  </div>
+                  <div>
+                    <dt>Material</dt>
+                    <dd>6061 Aluminum</dd>
+                  </div>
+                  <div>
+                    <dt>Quantity</dt>
+                    <dd style="font-family: var(--font-mono);">100 pcs</dd>
+                  </div>
+                  <div>
+                    <dt>Drawing</dt>
+                    <dd style="font-family: var(--font-mono); font-size: 0.8rem;">STEP file</dd>
+                  </div>
+                </dl>
+                <p style="font-size: 0.9375rem; color: var(--steel-600);">
+                  The buyer requested a batch of 100 aluminum mounting brackets with broken sharp edges for an upcoming industrial equipment assembly.
+                </p>
+              </div>
+            </article>
+
+            <!-- Example 2: Stainless-Steel Flange -->
+            <article class="project-card">
+              <div class="project-diagram">
+                <svg viewBox="0 0 320 150" width="100%" height="auto" role="img" aria-label="Illustration of a stainless-steel flange">
+                  <circle cx="160" cy="75" r="54" fill="#172D4A" stroke="#E2E8F0" stroke-width="2" />
+                  <circle cx="160" cy="75" r="22" fill="#081220" stroke="#EA580C" stroke-width="1.8" />
+                  <circle cx="160" cy="75" r="39" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="4 3" />
+                  <circle cx="160" cy="36" r="5" fill="#081220" stroke="#F8FAFC" stroke-width="1.5" />
+                  <circle cx="199" cy="75" r="5" fill="#081220" stroke="#F8FAFC" stroke-width="1.5" />
+                  <circle cx="160" cy="114" r="5" fill="#081220" stroke="#F8FAFC" stroke-width="1.5" />
+                  <circle cx="121" cy="75" r="5" fill="#081220" stroke="#F8FAFC" stroke-width="1.5" />
+                </svg>
+              </div>
+              <div class="project-body">
+                <span class="fictional-badge">Fictional Example 02</span>
+                <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--navy-900);">Stainless-Steel Flange</h2>
+                <dl class="spec-dl">
+                  <div>
+                    <dt>Part</dt>
+                    <dd>Sensor Housing Flange</dd>
+                  </div>
+                  <div>
+                    <dt>Material</dt>
+                    <dd>304 Stainless Steel</dd>
+                  </div>
+                  <div>
+                    <dt>Quantity</dt>
+                    <dd style="font-family: var(--font-mono);">12 pcs</dd>
+                  </div>
+                  <div>
+                    <dt>Drawing</dt>
+                    <dd style="font-family: var(--font-mono); font-size: 0.8rem;">PDF drawing</dd>
+                  </div>
+                </dl>
+                <p style="font-size: 0.9375rem; color: var(--steel-600);">
+                  The buyer requested a small prototype run of 12 stainless-steel flanges to verify field fitment before finalizing drawings for a larger order.
+                </p>
+              </div>
+            </article>
+
+            <!-- Example 3: Production Batch of Spacer Collars -->
+            <article class="project-card">
+              <div class="project-diagram">
+                <svg viewBox="0 0 320 150" width="100%" height="auto" role="img" aria-label="Illustration of machined spacer collars">
+                  <g transform="translate(36, 36)">
+                    <rect x="0" y="16" width="58" height="60" rx="6" fill="#172D4A" stroke="#CBD5E1" stroke-width="1.8" />
+                    <ellipse cx="29" cy="16" rx="29" ry="9" fill="#234066" stroke="#E2E8F0" stroke-width="1.6" />
+                    <ellipse cx="29" cy="16" rx="12" ry="4" fill="#081220" stroke="#EA580C" stroke-width="1.4" />
+                  </g>
+                  <g transform="translate(131, 36)">
+                    <rect x="0" y="16" width="58" height="60" rx="6" fill="#172D4A" stroke="#CBD5E1" stroke-width="1.8" />
+                    <ellipse cx="29" cy="16" rx="29" ry="9" fill="#234066" stroke="#E2E8F0" stroke-width="1.6" />
+                    <ellipse cx="29" cy="16" rx="12" ry="4" fill="#081220" stroke="#EA580C" stroke-width="1.4" />
+                  </g>
+                  <g transform="translate(226, 36)">
+                    <rect x="0" y="16" width="58" height="60" rx="6" fill="#172D4A" stroke="#CBD5E1" stroke-width="1.8" />
+                    <ellipse cx="29" cy="16" rx="29" ry="9" fill="#234066" stroke="#E2E8F0" stroke-width="1.6" />
+                    <ellipse cx="29" cy="16" rx="12" ry="4" fill="#081220" stroke="#EA580C" stroke-width="1.4" />
+                  </g>
+                </svg>
+              </div>
+              <div class="project-body">
+                <span class="fictional-badge">Fictional Example 03</span>
+                <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--navy-900);">Production Batch of Spacer Collars</h2>
+                <dl class="spec-dl">
+                  <div>
+                    <dt>Part</dt>
+                    <dd>Drive Shaft Spacer Collar</dd>
+                  </div>
+                  <div>
+                    <dt>Material</dt>
+                    <dd>1018 Mild Steel</dd>
+                  </div>
+                  <div>
+                    <dt>Quantity</dt>
+                    <dd style="font-family: var(--font-mono);">250 pcs</dd>
+                  </div>
+                  <div>
+                    <dt>Drawing</dt>
+                    <dd style="font-family: var(--font-mono); font-size: 0.8rem;">DXF file</dd>
+                  </div>
+                </dl>
+                <p style="font-size: 0.9375rem; color: var(--steel-600);">
+                  The buyer requested a repeat production batch of 250 mild-steel spacer collars with standard mill finish to restock assembly inventory.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div style="margin-top: 36px; text-align: center;">
+            <a href="#quote" class="btn btn-primary">Try Submitting a Quote Request</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 4: HOW IT WORKS & FAQ (#how-it-works)
+         ========================================================= -->
+    <section id="view-how-it-works" class="page-view hidden" data-view="how-it-works" aria-labelledby="how-heading">
+      <div class="dark-band page-header-band">
+        <div class="container">
+          <div class="page-header-top">
+            <span class="eyebrow" style="margin: 0;">How It Works &amp; FAQ</span>
+            <span class="demo-pill demo-pill-dark">
+              <span class="demo-pill-dot" aria-hidden="true"></span>
+              Unofficial demo · Nothing is sent
+            </span>
+          </div>
+          <h1 id="how-heading" class="page-title">From Drawing to Shop Quote</h1>
+          <p class="header-sub">
+            A straightforward three-step process designed for industrial buyers—with manual shop review instead of automated guesswork.
+          </p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">01 // Process</span>
+            <h2 class="section-title">Three Steps to Request a Quote</h2>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div>
+                <div class="card-top-row">
+                  <span class="step-number">01</span>
+                  <span class="code-tag">STEP ONE</span>
+                </div>
+                <h3>Choose how you’re starting</h3>
+                <p>Select whether you have a drawing, a physical sample or sketch, or a previous quote number to reorder—and enter only the relevant details.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div>
+                <div class="card-top-row">
+                  <span class="step-number">02</span>
+                  <span class="code-tag">STEP TWO</span>
+                </div>
+                <h3>The shop reviews your request</h3>
+                <p>Staff review your drawing, sample details, or repeat reference alongside quantity and target date so nothing gets lost between emails.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div>
+                <div class="card-top-row">
+                  <span class="step-number">03</span>
+                  <span class="code-tag">STEP THREE</span>
+                </div>
+                <h3>The shop follows up with a quote</h3>
+                <p>The team replies directly with a quote or follows up to arrange inspecting a physical sample or clarifying requirements.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-dark">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--white);">Why this is not an instant online quote</h3>
+              <p style="color: var(--steel-300); margin-top: 6px; max-width: 66ch; font-size: 0.9375rem;">
+                Custom CNC jobs depend on the actual drawing or sample, material stock, and batch quantity. Manual shop review helps ensure the quote reflects real machining requirements rather than an automated estimate.
+              </p>
+            </div>
+            <a href="#quote" class="btn btn-primary" style="flex-shrink: 0;">Start a Quote Request</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ Section -->
+      <div class="section section-muted">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">02 // Frequently Asked Questions</span>
+            <h2 class="section-title">Common Buyer Questions</h2>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>What if I only have a physical sample or a rough sketch?</summary>
+              <div class="faq-answer">
+                Choose the <strong>“I have a sample or sketch”</strong> path on the Request a Quote page. A CAD drawing is never required on that path—describe the part, optionally attach a photo or sketch, and the shop can follow up about inspecting the sample.
+              </div>
+            </details>
+
+            <details class="faq-item" open>
+              <summary>What if I don’t know the exact material yet?</summary>
+              <div class="faq-answer">
+                On the sample/sketch path, you can select <strong>“Not sure”</strong> for material and describe how the part is used. The shop can review your notes and discuss practical material options with you.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>Do I need to re-attach my drawing for a repeat order?</summary>
+              <div class="faq-answer">
+                No. Select <strong>“I’m reordering a part”</strong>, enter your previous quote number or part number, quantity, and target delivery date. You don’t need to upload the same drawing again.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>Will I get an instant price, lead time, or guaranteed material report?</summary>
+              <div class="faq-answer">
+                No. Pricing, lead time, finish, inspection, and material test report availability are always confirmed by the shop after reviewing your request. In this unofficial demo, nothing is sent or uploaded.
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 5: ABOUT & CONTACT (#about)
+         ========================================================= -->
+    <section id="view-about" class="page-view hidden" data-view="about" aria-labelledby="about-heading">
+      <div class="dark-band page-header-band">
+        <div class="container">
+          <div class="page-header-top">
+            <span class="eyebrow" style="margin: 0;">About &amp; Contact</span>
+            <span class="demo-pill demo-pill-dark">
+              <span class="demo-pill-dot" aria-hidden="true"></span>
+              Unofficial demo · Nothing is sent
+            </span>
+          </div>
+          <h1 id="about-heading" class="page-title">About Corma Industries</h1>
+          <p class="header-sub">
+            A Calgary machine shop focused on custom CNC parts, prototyping, and production machining—plus how to reach the real company.
+          </p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div class="grid-2">
+            <div class="card">
+              <div>
+                <span class="eyebrow">Calgary Machine Shop</span>
+                <h2 class="section-title" style="font-size: 1.5rem; margin-bottom: 12px;">Custom Parts &amp; Prototypes in Southeast Calgary</h2>
+                <p style="margin-bottom: 14px;">
+                  Corma Industries is a Calgary-based machine shop that manufactures custom CNC parts, prototypes, and production runs for industrial buyers.
+                </p>
+                <p>
+                  This website is an unofficial redesign concept created by <strong>Penney Paul Gosala</strong> to demonstrate how buyers could review capabilities and submit a structured quote request—whether from a CAD drawing, physical sample, or repeat order.
+                </p>
+              </div>
+              <div style="padding-top: 12px; border-top: 1px solid var(--steel-200);">
+                <a href="#quote" class="btn btn-secondary">Try the Demo Quote Flow</a>
+              </div>
+            </div>
+
+            <div class="card" style="background-color: var(--steel-50);">
+              <div>
+                <span class="eyebrow">Real Enquiries</span>
+                <h2 class="section-title" style="font-size: 1.5rem; margin-bottom: 12px;">Contact the Official Company</h2>
+                <p style="margin-bottom: 16px;">
+                  Because this is an unofficial demo, no forms or messages on this page are sent to Corma Industries. For real machining quotes, shop questions, or official contact details, please visit Corma Industries’ live website directly.
+                </p>
+                <a
+                  href="https://cormaindustries.ca/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  Visit Official Corma Industries Website
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5v14h14v-5" />
+                  </svg>
+                </a>
+                <p class="field-hint" style="margin-top: 12px;">
+                  Opens https://cormaindustries.ca/ in a new tab.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 6: REQUEST A QUOTE (#quote)
+         ========================================================= -->
+    <section id="view-quote" class="page-view hidden" data-view="quote" aria-labelledby="quote-heading">
+      <div class="dark-band page-header-band">
+        <div class="container">
+          <div class="page-header-top">
+            <span class="eyebrow" style="margin: 0;">Request a Quote</span>
+            <span class="demo-pill demo-pill-dark">
+              <span class="demo-pill-dot" aria-hidden="true"></span>
+              Unofficial demo · Nothing is sent
+            </span>
+          </div>
+          <h1 id="quote-heading" class="page-title">Request a CNC Machining Quote</h1>
+          <p class="header-sub">
+            Start with a drawing, a physical sample or sketch, or a repeat part reference—then preview the exact email the Corma shop team would receive.
+          </p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container quote-layout">
+
+          <!-- Left Sidebar: Two One-Click Examples + Checklist -->
+          <aside class="quote-sidebar">
+            <div class="card" style="background-color: var(--steel-50);">
+              <div>
+                <div class="card-top-row" style="margin-bottom: 8px;">
+                  <span class="code-tag" style="color: var(--navy-900);">ONE-CLICK EXAMPLES</span>
+                  <span class="code-tag">FICTIONAL DATA</span>
+                </div>
+                <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px;">Try a Sample Request</h2>
+                <p style="font-size: 0.9rem;">
+                  Populate the form with fictional buyer details to see how each path works and inspect the email preview.
+                </p>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button id="example-drawing-btn" type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; text-align: left;">
+                  Try 100 brackets with a drawing
+                </button>
+                <button id="example-sample-btn" type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; text-align: left;">
+                  Try a replacement part with only a sample
+                </button>
+              </div>
+            </div>
+
+            <div class="card" style="background-color: var(--navy-900); color: var(--white); border-color: var(--navy-800);">
+              <div>
+                <span class="eyebrow">Quote Notes</span>
+                <ul class="clean-list" style="color: var(--steel-200); margin-top: 10px;">
+                  <li>Only inputs for your chosen starting path are shown.</li>
+                  <li>Filename-only picker: files are never read or uploaded.</li>
+                  <li>No instant pricing, lead time, or report guarantees.</li>
+                </ul>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Main Column: Form OR Email Preview -->
+          <div>
+            <!-- Status Toast -->
+            <div id="status-banner" class="status-toast hidden" role="status" aria-live="polite">
+              <span id="status-banner-text"></span>
+              <button id="dismiss-banner-btn" type="button" class="btn btn-subtle btn-sm">Dismiss</button>
+            </div>
+
+            <!-- Validation Error Summary -->
+            <div id="form-error-summary" class="error-summary hidden" role="alert" tabindex="-1">
+              <strong>Please review the highlighted fields before previewing your request:</strong>
+              <ul id="form-error-list"></ul>
+            </div>
+
+            <!-- QUOTE FORM -->
+            <form id="quote-form" class="form-panel" novalidate>
+
+              <!-- 1. Three Ways to Start a Quote -->
+              <div>
+                <div class="form-group-title">
+                  <span>1. How Would You Like to Start?</span>
+                  <span style="font-family: var(--font-sans); text-transform: none; font-weight: 500;"><span class="req-star">*</span> Required fields vary by path</span>
+                </div>
+
+                <div class="path-selector-grid" role="radiogroup" aria-label="Quote request path">
+                  <label id="path-card-drawing" class="path-card is-selected">
+                    <input type="radio" name="quotePath" id="path-drawing" value="drawing" checked />
+                    <span>
+                      <span class="path-card-title">I have a drawing</span>
+                      <span class="path-card-desc">Attach a PDF, DXF, or STEP file with part details.</span>
+                    </span>
+                  </label>
+
+                  <label id="path-card-sample" class="path-card">
+                    <input type="radio" name="quotePath" id="path-sample" value="sample" />
+                    <span>
+                      <span class="path-card-title">I have a sample or sketch</span>
+                      <span class="path-card-desc">Describe the part; no CAD file required.</span>
+                    </span>
+                  </label>
+
+                  <label id="path-card-reorder" class="path-card">
+                    <input type="radio" name="quotePath" id="path-reorder" value="reorder" />
+                    <span>
+                      <span class="path-card-title">I’m reordering a part</span>
+                      <span class="path-card-desc">Use a previous quote or part number—no re-upload.</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 2. Buyer Contact (All Paths) -->
+              <div>
+                <div class="form-group-title">
+                  <span>2. Buyer Contact</span>
+                </div>
+                <div class="form-grid form-grid-2">
+                  <div>
+                    <label for="field-name" class="field-label">Name <span class="req-star">*</span></label>
+                    <input id="field-name" name="name" type="text" class="field-input" autocomplete="name" placeholder="Jordan Patel" required />
+                    <p id="error-name" class="field-error hidden"></p>
+                  </div>
+
+                  <div>
+                    <label for="field-company" class="field-label">Company <span class="req-star">*</span></label>
+                    <input id="field-company" name="company" type="text" class="field-input" autocomplete="organization" placeholder="Example Industrial Ltd." required />
+                    <p id="error-company" class="field-error hidden"></p>
+                  </div>
+
+                  <div class="col-span-2">
+                    <label for="field-email" class="field-label">Work email <span class="req-star">*</span></label>
+                    <input id="field-email" name="email" type="email" class="field-input" autocomplete="email" placeholder="name@company.ca" required />
+                    <p id="error-email" class="field-error hidden"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Path-Specific Part & Order Details -->
+              <div>
+                <div class="form-group-title">
+                  <span id="details-section-heading">3. Part, Material &amp; Drawing</span>
+                </div>
+
+                <div class="form-grid form-grid-2">
+
+                  <!-- REORDER ONLY: Previous Quote or Part Number -->
+                  <div id="wrap-prev-ref" class="col-span-2 hidden">
+                    <label for="field-prev-ref" class="field-label">Previous quote number or part number <span class="req-star">*</span></label>
+                    <input id="field-prev-ref" name="prevRef" type="text" class="field-input" placeholder="e.g., Q-2025-118 or Part # 4402-B" />
+                    <p class="field-hint">We will reference the drawing already on file—no need to re-attach it.</p>
+                    <p id="error-prev-ref" class="field-error hidden"></p>
+                  </div>
+
+                  <!-- DRAWING & SAMPLE: Part Name -->
+                  <div id="wrap-part-name">
+                    <label for="field-part-name" class="field-label">Part name <span class="req-star">*</span></label>
+                    <input id="field-part-name" name="partName" type="text" class="field-input" placeholder="e.g., Aluminum Mounting Bracket" />
+                    <p id="error-part-name" class="field-error hidden"></p>
+                  </div>
+
+                  <!-- DRAWING ONLY: Optional Revision -->
+                  <div id="wrap-revision">
+                    <div class="field-label-row">
+                      <label for="field-revision" class="field-label">Revision</label>
+                      <span class="optional-tag">Optional</span>
+                    </div>
+                    <input id="field-revision" name="revision" type="text" class="field-input" placeholder="e.g., Rev B" />
+                  </div>
+
+                  <!-- ALL PATHS: Quantity -->
+                  <div>
+                    <label for="field-quantity" class="field-label">Quantity <span class="req-star">*</span></label>
+                    <input id="field-quantity" name="quantity" type="number" min="1" step="1" inputmode="numeric" class="field-input" placeholder="e.g., 100" required />
+                    <p id="error-quantity" class="field-error hidden"></p>
+                  </div>
+
+                  <!-- ALL PATHS: Target Delivery Date -->
+                  <div>
+                    <label for="field-delivery-date" class="field-label">Target delivery date <span class="req-star">*</span></label>
+                    <input id="field-delivery-date" name="deliveryDate" type="date" class="field-input" required />
+                    <p id="error-delivery-date" class="field-error hidden"></p>
+                  </div>
+
+                  <!-- DRAWING & SAMPLE: Material (with "Not sure" option on Sample path) -->
+                  <div id="wrap-material" class="col-span-2">
+                    <div class="field-label-row">
+                      <label for="field-material" class="field-label">Material <span class="req-star">*</span></label>
+                      <label id="wrap-material-not-sure" class="inline-check hidden" style="font-size: 0.8125rem;">
+                        <input id="field-material-not-sure" type="checkbox" />
+                        <span>Not sure</span>
+                      </label>
+                    </div>
+                    <input id="field-material" name="material" type="text" class="field-input" placeholder="e.g., 6061 Aluminum" />
+                    <p id="error-material" class="field-error hidden"></p>
+                  </div>
+
+                  <!-- SAMPLE ONLY: Part Description -->
+                  <div id="wrap-part-desc" class="col-span-2 hidden">
+                    <label for="field-part-desc" class="field-label">Describe the part or sample <span class="req-star">*</span></label>
+                    <textarea id="field-part-desc" name="partDesc" rows="3" class="field-textarea" placeholder="Approximate size, what equipment it fits, wear/damage on the sample, and key features..."></textarea>
+                    <p id="error-part-desc" class="field-error hidden"></p>
+                  </div>
+
+                  <!-- DRAWING ONLY: Required Drawing File Picker (PDF, DXF, STEP) -->
+                  <div id="wrap-drawing-picker" class="col-span-2">
+                    <span class="field-label">Drawing file <span class="req-star">*</span></span>
+                    <div id="drawing-dropzone" class="dropzone">
+                      <div class="dropzone-top">
+                        <div>
+                          <p style="font-size: 0.925rem; font-weight: 700; color: var(--navy-900);">Select a CAD drawing or PDF</p>
+                          <p class="field-hint" style="margin-top: 2px;">Accepted: .pdf, .dxf, .step, .stp. Demo only — displays filename only; never reads or uploads your file.</p>
+                        </div>
+                        <div style="flex-shrink: 0;">
+                          <input id="field-drawing" name="drawing" type="file" accept=".pdf,.dxf,.step,.stp" class="sr-only" />
+                          <label for="field-drawing" class="btn btn-secondary btn-sm" style="cursor: pointer;">Choose drawing</label>
+                        </div>
+                      </div>
+                      <div id="selected-drawing-row" class="selected-file-bar hidden">
+                        <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                          <span class="demo-pill-dot" aria-hidden="true"></span>
+                          <span id="selected-drawing-name" class="filename-display"></span>
+                        </div>
+                        <button id="clear-drawing-btn" type="button" class="btn btn-subtle btn-sm">Remove</button>
+                      </div>
+                    </div>
+                    <p id="error-drawing" class="field-error hidden"></p>
+                  </div>
+
+                  <!-- SAMPLE ONLY: Optional Photo or Sketch Picker (Never Required) -->
+                  <div id="wrap-sample-picker" class="col-span-2 hidden">
+                    <div class="field-label-row">
+                      <span class="field-label">Photo or sketch</span>
+                      <span class="optional-tag">Optional — never required</span>
+                    </div>
+                    <div id="sample-dropzone" class="dropzone">
+                      <div class="dropzone-top">
+                        <div>
+                          <p style="font-size: 0.925rem; font-weight: 700; color: var(--navy-900);">Optional photo or hand sketch</p>
+                          <p class="field-hint" style="margin-top: 2px;">If you only have a physical sample, leave this blank and the shop will follow up. Filename only; nothing is uploaded.</p>
+                        </div>
+                        <div style="flex-shrink: 0;">
+                          <input id="field-sample-file" name="sampleFile" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.pdf" class="sr-only" />
+                          <label for="field-sample-file" class="btn btn-secondary btn-sm" style="cursor: pointer;">Choose photo/sketch</label>
+                        </div>
+                      </div>
+                      <div id="selected-sample-row" class="selected-file-bar hidden">
+                        <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                          <span class="demo-pill-dot" aria-hidden="true"></span>
+                          <span id="selected-sample-name" class="filename-display"></span>
+                        </div>
+                        <button id="clear-sample-btn" type="button" class="btn btn-subtle btn-sm">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ALL PATHS: Optional General Notes -->
+                  <div class="col-span-2">
+                    <div class="field-label-row">
+                      <label for="field-notes" class="field-label">Notes</label>
+                      <span class="optional-tag">Optional</span>
+                    </div>
+                    <textarea id="field-notes" name="notes" rows="2" class="field-textarea" placeholder="Delivery instructions, edge-break preferences, or other context..."></textarea>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- 4. Collapsed Optional Technical Details -->
+              <div>
+                <details id="additional-reqs-details" class="additional-reqs">
+                  <summary>
+                    <span>
+                      Additional requirements
+                      <span style="font-weight: 500; color: var(--steel-500); font-size: 0.85rem; margin-left: 6px;">(Optional: finish, inspection, material test report)</span>
+                    </span>
+                  </summary>
+                  <div class="additional-reqs-body">
+                    <div class="form-grid form-grid-2">
+                      <div>
+                        <label for="field-finish" class="field-label">Finish notes</label>
+                        <input id="field-finish" name="finish" type="text" class="field-input" placeholder="e.g., Break sharp edges, bead blast, anodize..." />
+                      </div>
+                      <div>
+                        <label for="field-inspection" class="field-label">Inspection needs</label>
+                        <input id="field-inspection" name="inspection" type="text" class="field-input" placeholder="e.g., First-article check, critical bore check..." />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="inline-check">
+                        <input id="field-mtr" name="mtr" type="checkbox" />
+                        <span>Request a material test report</span>
+                      </label>
+                      <p class="field-hint">
+                        Optional requests are reviewed by the shop during quoting. Submitting a request does not guarantee report availability, pricing, or lead time.
+                      </p>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="form-actions">
+                <span style="font-size: 0.8125rem; color: var(--steel-500);">Unofficial demo · Nothing is sent or uploaded.</span>
+                <div class="form-actions-right">
+                  <button id="reset-form-btn" type="button" class="btn btn-subtle">Clear form</button>
+                  <button type="submit" class="btn btn-primary">Preview Quote Request</button>
+                </div>
+              </div>
+            </form>
+
+            <!-- REALISTIC STAFF EMAIL PREVIEW -->
+            <div id="quote-preview" class="email-preview-panel hidden" tabindex="-1">
+              <div class="email-preview-topbar">
+                <div>
+                  <span class="eyebrow" style="margin-bottom: 4px;">Staff Inbox Preview</span>
+                  <h2 style="font-size: 1.35rem; font-weight: 800;">What the shop would receive · Preview only.</h2>
+                </div>
+                <span class="demo-pill demo-pill-dark">
+                  <span class="demo-pill-dot" aria-hidden="true"></span>
+                  Unofficial demo · Nothing is sent
+                </span>
+              </div>
+
+              <!-- Email Envelope -->
+              <div class="email-envelope">
+                <div class="email-header-line">
+                  <span class="email-header-key">To:</span>
+                  <span class="email-header-val">Corma Industries Quoting Team (Demo preview — not transmitted)</span>
+                </div>
+                <div class="email-header-line">
+                  <span class="email-header-key">From:</span>
+                  <span id="email-from" class="email-header-val"></span>
+                </div>
+                <div class="email-header-line">
+                  <span class="email-header-key">Subject:</span>
+                  <span id="email-subject" class="email-subject-val"></span>
+                </div>
+              </div>
+
+              <!-- Email Body -->
+              <div class="email-body">
+                <div id="email-sample-followup" class="email-callout hidden">
+                  No drawing attached. Follow up about the sample.
+                </div>
+
+                <table class="email-table" aria-label="Quote request summary">
+                  <tbody id="email-summary-tbody"></tbody>
+                </table>
+
+                <div id="email-desc-block" class="hidden">
+                  <div class="email-header-key" style="margin-bottom: 6px;">Part / Sample Description</div>
+                  <div id="email-desc-text" class="email-note-box"></div>
+                </div>
+
+                <div id="email-notes-block" class="hidden">
+                  <div class="email-header-key" style="margin-bottom: 6px;">Buyer Notes</div>
+                  <div id="email-notes-text" class="email-note-box"></div>
+                </div>
+
+                <div id="email-additional-block" class="hidden">
+                  <div class="email-header-key" style="margin-bottom: 6px;">Additional Requirements (Optional — Subject to Shop Review)</div>
+                  <div id="email-additional-text" class="email-note-box"></div>
+                </div>
+              </div>
+
+              <!-- Preview Actions -->
+              <div class="preview-actions">
+                <button id="edit-quote-btn" type="button" class="btn btn-secondary">
+                  &larr; Edit Request
+                </button>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                  <span style="font-size: 0.8rem; color: var(--steel-500);">Optional demo:</span>
+                  <button id="simulate-handoff-btn" type="button" class="btn btn-navy">
+                    Simulate handoff to shop &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 7: SHOP DASHBOARD DEMO (#shop-dashboard)
+         Separate from buyer navigation; launched from Quote Preview
+         ========================================================= -->
+    <section id="view-shop-dashboard" class="page-view dashboard-bg hidden" data-view="shop-dashboard" aria-labelledby="dashboard-heading">
+      <div class="dark-band page-header-band" style="padding-top: 32px; padding-bottom: 32px;">
+        <div class="container">
+          <div class="page-header-top">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+              <span class="demo-pill" style="background-color: rgba(234, 88, 12, 0.18); color: #FDBA74; border-color: rgba(234, 88, 12, 0.4);">
+                Optional Demo Functionality
+              </span>
+              <span class="demo-pill demo-pill-dark">
+                <span class="demo-pill-dot" aria-hidden="true"></span>
+                Unofficial demo · Nothing is sent
+              </span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <a href="#quote" class="btn btn-ghost-dark btn-sm">&larr; Back to Quote Form</a>
+              <a href="#home" class="btn btn-ghost-dark btn-sm">Buyer Site Home</a>
+            </div>
+          </div>
+
+          <h1 id="dashboard-heading" class="page-title" style="font-size: clamp(1.6rem, 3vw, 2.3rem);">
+            Shop Dashboard Demo — Incoming Quote Queue
+          </h1>
+          <p class="header-sub" style="margin-top: 8px;">
+            Optional internal-view demonstration showing how shop staff could triage incoming requests by request type and status. <strong>All data is in-memory only and changes reset on page refresh.</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="section" style="padding-top: 32px; padding-bottom: 56px;">
+        <div class="container">
+
+          <div id="handoff-banner" class="status-toast hidden" role="status" aria-live="polite">
+            <span id="handoff-banner-text"></span>
+            <button id="dismiss-handoff-btn" type="button" class="btn btn-subtle btn-sm">Dismiss</button>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total in Queue</div>
+              <div id="kpi-total" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">New</div>
+              <div id="kpi-new" class="kpi-value accent">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">In Review</div>
+              <div id="kpi-review" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Quote Ready</div>
+              <div id="kpi-ready" class="kpi-value success">0</div>
+            </div>
+          </div>
+
+          <!-- Filter & Search Toolbar -->
+          <div class="toolbar">
+            <div class="filter-group" role="group" aria-label="Filter queue by status">
+              <button type="button" class="filter-btn is-active" data-filter="All">All</button>
+              <button type="button" class="filter-btn" data-filter="New">New</button>
+              <button type="button" class="filter-btn" data-filter="In Review">In Review</button>
+              <button type="button" class="filter-btn" data-filter="Quote Ready">Quote Ready</button>
+            </div>
+            <div class="search-box">
+              <label for="admin-search-input" class="sr-only">Search quote requests</label>
+              <input id="admin-search-input" type="search" class="field-input" placeholder="Search part, type, company, ref, file..." />
+            </div>
+          </div>
+
+          <!-- Split Queue Table + Inspector -->
+          <div class="dashboard-split">
+            <div class="table-card">
+              <div class="table-card-head">
+                <h2 style="font-size: 1rem; font-weight: 700; color: var(--navy-900);">In-Memory Queue (Resets on Refresh)</h2>
+                <span id="admin-showing-count" class="code-tag">Showing 0</span>
+              </div>
+              <div class="table-scroll">
+                <table class="queue-table">
+                  <thead>
+                    <tr>
+                      <th>Request / Part</th>
+                      <th>Request Type</th>
+                      <th>Buyer</th>
+                      <th>Qty &amp; Material</th>
+                      <th style="text-align: right;">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-table-body"></tbody>
+                </table>
+              </div>
+              <div id="admin-empty-state" class="hidden" style="padding: 36px 20px; text-align: center; color: var(--steel-500);">
+                No matching quote requests for this filter.
+              </div>
+            </div>
+
+            <!-- Inspector Panel -->
+            <div class="inspector-card" aria-live="polite">
+              <div class="inspector-head">
+                <div style="min-width: 0;">
+                  <div style="font-family: var(--font-mono); font-size: 12px; color: #FDBA74; margin-bottom: 4px;">
+                    <span id="insp-id"></span> · <span id="insp-type" style="color: var(--white);"></span>
+                  </div>
+                  <h3 id="insp-part-name" style="font-size: 1.15rem; font-weight: 700;"></h3>
+                  <p id="insp-company" style="font-size: 0.85rem; color: var(--steel-300); margin-top: 2px;"></p>
+                </div>
+                <span id="insp-status-pill" class="status-badge"></span>
+              </div>
+
+              <div class="inspector-body">
+                <dl class="spec-dl">
+                  <div>
+                    <dt>Quantity</dt>
+                    <dd id="insp-quantity" style="font-family: var(--font-mono);"></dd>
+                  </div>
+                  <div>
+                    <dt>Material</dt>
+                    <dd id="insp-material"></dd>
+                  </div>
+                  <div>
+                    <dt>Target Delivery</dt>
+                    <dd id="insp-delivery"></dd>
+                  </div>
+                  <div>
+                    <dt>Buyer Contact</dt>
+                    <dd id="insp-buyer"></dd>
+                    <div id="insp-email" style="font-size: 12px; color: var(--steel-500); font-weight: 400; word-break: break-all;"></div>
+                  </div>
+                </dl>
+
+                <div class="sub-box" style="background-color: var(--navy-950); border-color: var(--navy-800); color: var(--white);">
+                  <h4 style="color: var(--steel-400); margin-bottom: 6px;">Drawing / Sample / Reference</h4>
+                  <div id="insp-reference" class="filename-display" style="color: var(--white);"></div>
+                </div>
+
+                <div class="sub-box">
+                  <h4>Buyer Notes &amp; Requirements</h4>
+                  <p id="insp-notes" style="font-size: 0.9rem; color: var(--navy-900); white-space: pre-line;"></p>
+                </div>
+
+                <!-- Quick Status Change Controls -->
+                <div style="padding-top: 14px; border-top: 1px solid var(--steel-200); display: flex; flex-direction: column; gap: 12px;">
+                  <div>
+                    <span class="field-label" style="margin-bottom: 8px;">Mark Request Status</span>
+                    <div class="status-action-row" role="group" aria-label="Change request status">
+                      <button type="button" class="status-toggle-btn" data-set-status="New">New</button>
+                      <button type="button" class="status-toggle-btn" data-set-status="In Review">In Review</button>
+                      <button type="button" class="status-toggle-btn" data-set-status="Quote Ready">Quote Ready</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="insp-shop-notes" class="field-label">Internal Shop Notes (In-Memory Demo)</label>
+                    <textarea id="insp-shop-notes" rows="2" class="field-textarea" placeholder="Add internal review notes (resets on page refresh)..."></textarea>
+                  </div>
+
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <span id="insp-save-feedback" style="font-size: 0.8125rem; font-weight: 600; color: var(--success); opacity: 0; transition: opacity 0.2s;">
+                      Updated (resets on refresh)
+                    </span>
+                    <button id="insp-save-notes-btn" type="button" class="btn btn-primary btn-sm">Save Notes</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+          <span class="brand-mark" style="height: 18px; width: 6px;" aria-hidden="true"></span>
+          <strong style="color: var(--white);">Corma Industries</strong>
+          <span style="font-family: var(--font-mono); font-size: 12px; color: var(--steel-400);">· Calgary, AB</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--steel-400);">
+          Unofficial redesign concept by Penney Paul Gosala · Not Corma Industries’ live website · Nothing is sent.
+        </p>
+      </div>
+      <div class="footer-links" aria-label="Footer Navigation">
+        <a href="#home">Home</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#examples">Example Projects</a>
+        <a href="#how-it-works">How It Works &amp; FAQ</a>
+        <a href="#about">About &amp; Contact</a>
+        <a href="#quote">Request a Quote</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       VANILLA JAVASCRIPT — HASH ROUTING, 3-PATH QUOTE, SHOP DEMO
+       100% Offline, strictly in-memory (resets on refresh)
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------
+      // 1. DATE & ESCAPE HELPERS
+      // -------------------------------------------------------
+      function getTodayISO() {
+        var now = new Date();
+        var yyyy = now.getFullYear();
+        var mm = String(now.getMonth() + 1).padStart(2, '0');
+        var dd = String(now.getDate()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd;
+      }
+
+      function getFutureDateISO(daysAhead) {
+        var d = new Date();
+        d.setDate(d.getDate() + daysAhead);
+        var yyyy = d.getFullYear();
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd;
+      }
+
+      function formatDateReadable(dateStr) {
+        if (!dateStr) return '';
+        var parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(dt.getTime())) return dateStr;
+        return dt.toLocaleDateString('en-CA', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // -------------------------------------------------------
+      // 2. HASH-BASED MULTI-PAGE ROUTER (Back/Forward Support)
+      // -------------------------------------------------------
+      var ROUTES = {
+        'home': 'Corma Industries — Custom CNC Machining in Calgary (Unofficial Demo)',
+        'capabilities': 'Capabilities — Corma Industries (Unofficial Demo)',
+        'examples': 'Example Projects — Corma Industries (Unofficial Demo)',
+        'how-it-works': 'How It Works & FAQ — Corma Industries (Unofficial Demo)',
+        'about': 'About & Contact — Corma Industries (Unofficial Demo)',
+        'quote': 'Request a Quote — Corma Industries (Unofficial Demo)',
+        'shop-dashboard': 'Shop Dashboard Demo — Corma Industries (Unofficial Demo)'
+      };
+
+      var PATH_LABELS = {
+        'drawing': 'Drawing attached',
+        'sample': 'Sample or sketch',
+        'reorder': 'Repeat / Reorder'
+      };
+
+      var pageViews = document.querySelectorAll('.page-view');
+      var navLinks = document.querySelectorAll('[data-nav]');
+      var mainContent = document.getElementById('main-content');
+
+      // Mobile Menu Drawer
+      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      var mobileDrawer = document.getElementById('mobile-drawer');
+      var iconMenuOpen = document.getElementById('icon-menu-open');
+      var iconMenuClose = document.getElementById('icon-menu-close');
+
+      function setMobileDrawer(isOpen) {
+        mobileDrawer.classList.toggle('hidden', !isOpen);
+        iconMenuOpen.classList.toggle('hidden', isOpen);
+        iconMenuClose.classList.toggle('hidden', !isOpen);
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      mobileMenuBtn.addEventListener('click', function () {
+        var open = !mobileDrawer.classList.contains('hidden');
+        setMobileDrawer(!open);
+      });
+
+      function getRouteFromHash() {
+        var raw = (window.location.hash || '').replace(/^#/, '').split('?')[0].trim().toLowerCase();
+        return ROUTES[raw] ? raw : 'home';
+      }
+
+      function renderRoute(moveFocus) {
+        var route = getRouteFromHash();
+
+        pageViews.forEach(function (sec) {
+          var isMatch = sec.getAttribute('data-view') === route;
+          sec.classList.toggle('hidden', !isMatch);
+        });
+
+        navLinks.forEach(function (link) {
+          var isCurrent = link.getAttribute('data-nav') === route;
+          if (isCurrent) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+
+        document.title = ROUTES[route];
+        setMobileDrawer(false);
+
+        if (route === 'shop-dashboard') {
+          renderShopDashboard();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        if (moveFocus) {
+          mainContent.focus({ preventScroll: true });
+        }
+      }
+
+      window.addEventListener('hashchange', function () {
+        renderRoute(true);
+      });
+
+      // -------------------------------------------------------
+      // 3. REQUEST A QUOTE: THREE PATHS, VALIDATION & EMAIL PREVIEW
+      // -------------------------------------------------------
+      var quoteForm = document.getElementById('quote-form');
+      var quotePreview = document.getElementById('quote-preview');
+      var exampleDrawingBtn = document.getElementById('example-drawing-btn');
+      var exampleSampleBtn = document.getElementById('example-sample-btn');
+      var resetFormBtn = document.getElementById('reset-form-btn');
+      var editQuoteBtn = document.getElementById('edit-quote-btn');
+      var simulateHandoffBtn = document.getElementById('simulate-handoff-btn');
+
+      var statusBanner = document.getElementById('status-banner');
+      var statusBannerText = document.getElementById('status-banner-text');
+      var dismissBannerBtn = document.getElementById('dismiss-banner-btn');
+
+      var formErrorSummary = document.getElementById('form-error-summary');
+      var formErrorList = document.getElementById('form-error-list');
+
+      // Path radios & cards
+      var pathRadios = {
+        drawing: document.getElementById('path-drawing'),
+        sample: document.getElementById('path-sample'),
+        reorder: document.getElementById('path-reorder')
+      };
+      var pathCards = {
+        drawing: document.getElementById('path-card-drawing'),
+        sample: document.getElementById('path-card-sample'),
+        reorder: document.getElementById('path-card-reorder')
+      };
+
+      var detailsSectionHeading = document.getElementById('details-section-heading');
+
+      // Field wrappers for conditional visibility
+      var wraps = {
+        prevRef: document.getElementById('wrap-prev-ref'),
+        partName: document.getElementById('wrap-part-name'),
+        revision: document.getElementById('wrap-revision'),
+        material: document.getElementById('wrap-material'),
+        materialNotSure: document.getElementById('wrap-material-not-sure'),
+        partDesc: document.getElementById('wrap-part-desc'),
+        drawingPicker: document.getElementById('wrap-drawing-picker'),
+        samplePicker: document.getElementById('wrap-sample-picker')
+      };
+
+      // Inputs
+      var inputs = {
+        name: document.getElementById('field-name'),
+        company: document.getElementById('field-company'),
+        email: document.getElementById('field-email'),
+        prevRef: document.getElementById('field-prev-ref'),
+        partName: document.getElementById('field-part-name'),
+        revision: document.getElementById('field-revision'),
+        quantity: document.getElementById('field-quantity'),
+        deliveryDate: document.getElementById('field-delivery-date'),
+        material: document.getElementById('field-material'),
+        materialNotSure: document.getElementById('field-material-not-sure'),
+        partDesc: document.getElementById('field-part-desc'),
+        drawing: document.getElementById('field-drawing'),
+        sampleFile: document.getElementById('field-sample-file'),
+        notes: document.getElementById('field-notes'),
+        finish: document.getElementById('field-finish'),
+        inspection: document.getElementById('field-inspection'),
+        mtr: document.getElementById('field-mtr')
+      };
+
+      var additionalReqsDetails = document.getElementById('additional-reqs-details');
+
+      // Set min date on date picker to today
+      inputs.deliveryDate.setAttribute('min', getTodayISO());
+
+      var errorEls = {
+        name: document.getElementById('error-name'),
+        company: document.getElementById('error-company'),
+        email: document.getElementById('error-email'),
+        prevRef: document.getElementById('error-prev-ref'),
+        partName: document.getElementById('error-part-name'),
+        quantity: document.getElementById('error-quantity'),
+        deliveryDate: document.getElementById('error-delivery-date'),
+        material: document.getElementById('error-material'),
+        partDesc: document.getElementById('error-part-desc'),
+        drawing: document.getElementById('error-drawing')
+      };
+
+      // File pickers (filename-only display)
+      var drawingDropzone = document.getElementById('drawing-dropzone');
+      var selectedDrawingRow = document.getElementById('selected-drawing-row');
+      var selectedDrawingName = document.getElementById('selected-drawing-name');
+      var clearDrawingBtn = document.getElementById('clear-drawing-btn');
+
+      var selectedSampleRow = document.getElementById('selected-sample-row');
+      var selectedSampleName = document.getElementById('selected-sample-name');
+      var clearSampleBtn = document.getElementById('clear-sample-btn');
+
+      // Email Preview elements
+      var emailFrom = document.getElementById('email-from');
+      var emailSubject = document.getElementById('email-subject');
+      var emailSampleFollowup = document.getElementById('email-sample-followup');
+      var emailSummaryTbody = document.getElementById('email-summary-tbody');
+      var emailDescBlock = document.getElementById('email-desc-block');
+      var emailDescText = document.getElementById('email-desc-text');
+      var emailNotesBlock = document.getElementById('email-notes-block');
+      var emailNotesText = document.getElementById('email-notes-text');
+      var emailAdditionalBlock = document.getElementById('email-additional-block');
+      var emailAdditionalText = document.getElementById('email-additional-text');
+
+      var ALLOWED_CAD_EXTENSIONS = ['.pdf', '.dxf', '.step', '.stp'];
+      var currentDrawingFilename = '';
+      var currentSampleFilename = '';
+      var lastPreviewedQuote = null;
+
+      function getSelectedPath() {
+        if (pathRadios.sample.checked) return 'sample';
+        if (pathRadios.reorder.checked) return 'reorder';
+        return 'drawing';
+      }
+
+      function showStatusBanner(msg) {
+        statusBannerText.textContent = msg;
+        statusBanner.classList.remove('hidden');
+      }
+
+      function hideStatusBanner() {
+        statusBanner.classList.add('hidden');
+      }
+
+      dismissBannerBtn.addEventListener('click', hideStatusBanner);
+
+      function clearFieldError(key) {
+        var el = errorEls[key];
+        var target = key === 'drawing' ? drawingDropzone : inputs[key];
+        if (el) {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+        if (target) {
+          target.classList.remove('is-invalid');
+          if (key !== 'drawing') {
+            target.removeAttribute('aria-invalid');
+          }
+        }
+      }
+
+      function setFieldError(key, message) {
+        var el = errorEls[key];
+        var target = key === 'drawing' ? drawingDropzone : inputs[key];
+        if (el) {
+          el.textContent = message;
+          el.classList.remove('hidden');
+        }
+        if (target) {
+          target.classList.add('is-invalid');
+          if (key !== 'drawing') {
+            target.setAttribute('aria-invalid', 'true');
+          }
+        }
+      }
+
+      function clearAllErrors() {
+        Object.keys(errorEls).forEach(clearFieldError);
+        formErrorSummary.classList.add('hidden');
+        formErrorList.innerHTML = '';
+      }
+
+      function updateMaterialNotSureUI() {
+        var path = getSelectedPath();
+        var checked = path === 'sample' && inputs.materialNotSure.checked;
+        if (checked) {
+          inputs.material.value = 'Not sure';
+          inputs.material.readOnly = true;
+          inputs.material.style.backgroundColor = 'var(--steel-100)';
+          clearFieldError('material');
+        } else {
+          if (inputs.material.readOnly) {
+            inputs.material.readOnly = false;
+            inputs.material.style.backgroundColor = '';
+            if (inputs.material.value === 'Not sure') {
+              inputs.material.value = '';
+            }
+          }
+        }
+      }
+
+      inputs.materialNotSure.addEventListener('change', updateMaterialNotSureUI);
+
+      function updatePathUI(path) {
+        pathRadios[path].checked = true;
+
+        Object.keys(pathCards).forEach(function (k) {
+          pathCards[k].classList.toggle('is-selected', k === path);
+        });
+
+        var isDrawing = path === 'drawing';
+        var isSample = path === 'sample';
+        var isReorder = path === 'reorder';
+
+        wraps.prevRef.classList.toggle('hidden', !isReorder);
+        wraps.partName.classList.toggle('hidden', isReorder);
+        wraps.revision.classList.toggle('hidden', !isDrawing);
+        wraps.material.classList.toggle('hidden', isReorder);
+        wraps.materialNotSure.classList.toggle('hidden', !isSample);
+        wraps.partDesc.classList.toggle('hidden', !isSample);
+        wraps.drawingPicker.classList.toggle('hidden', !isDrawing);
+        wraps.samplePicker.classList.toggle('hidden', !isSample);
+
+        // Adjust partName column span when revision is hidden (Sample path)
+        wraps.partName.classList.toggle('col-span-2', isSample);
+
+        if (isDrawing) {
+          detailsSectionHeading.textContent = '3. Part, Material & Drawing';
+          inputs.material.placeholder = 'e.g., 6061 Aluminum';
+        } else if (isSample) {
+          detailsSectionHeading.textContent = '3. Sample or Sketch Details';
+          inputs.material.placeholder = 'e.g., Steel, Aluminum, or check “Not sure”';
+        } else {
+          detailsSectionHeading.textContent = '3. Reorder Reference & Schedule';
+        }
+
+        if (!isSample) {
+          inputs.materialNotSure.checked = false;
+        }
+        updateMaterialNotSureUI();
+        clearAllErrors();
+      }
+
+      Object.keys(pathRadios).forEach(function (k) {
+        pathRadios[k].addEventListener('change', function () {
+          updatePathUI(k);
+        });
+      });
+
+      // Open Quote page pre-selected to a specific path (e.g., Sample Replication button)
+      document.querySelectorAll('[data-open-quote-path]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetPath = btn.getAttribute('data-open-quote-path') || 'drawing';
+          quotePreview.classList.add('hidden');
+          quoteForm.classList.remove('hidden');
+          hideStatusBanner();
+          updatePathUI(targetPath);
+          if (window.location.hash !== '#quote') {
+            window.location.hash = '#quote';
+          } else {
+            renderRoute(true);
+          }
+        });
+      });
+
+      // Drawing file picker (filename only — never reads or uploads)
+      function isValidCADExtension(filename) {
+        var lower = filename.toLowerCase();
+        return ALLOWED_CAD_EXTENSIONS.some(function (ext) {
+          return lower.endsWith(ext);
+        });
+      }
+
+      function setDrawingFilename(filename) {
+        currentDrawingFilename = filename || '';
+        if (currentDrawingFilename) {
+          selectedDrawingName.textContent = currentDrawingFilename;
+          selectedDrawingRow.classList.remove('hidden');
+          clearFieldError('drawing');
+        } else {
+          selectedDrawingName.textContent = '';
+          selectedDrawingRow.classList.add('hidden');
+        }
+      }
+
+      inputs.drawing.addEventListener('change', function (e) {
+        var files = e.target.files;
+        if (!files || files.length === 0) return;
+        var chosen = files[0].name;
+        if (!isValidCADExtension(chosen)) {
+          inputs.drawing.value = '';
+          setDrawingFilename('');
+          setFieldError('drawing', 'Please choose a PDF, DXF, or STEP (.step / .stp) file.');
+          return;
+        }
+        setDrawingFilename(chosen);
+      });
+
+      clearDrawingBtn.addEventListener('click', function () {
+        inputs.drawing.value = '';
+        setDrawingFilename('');
+      });
+
+      // Optional photo/sketch picker (filename only — never reads or uploads)
+      function setSampleFilename(filename) {
+        currentSampleFilename = filename || '';
+        if (currentSampleFilename) {
+          selectedSampleName.textContent = currentSampleFilename;
+          selectedSampleRow.classList.remove('hidden');
+        } else {
+          selectedSampleName.textContent = '';
+          selectedSampleRow.classList.add('hidden');
+        }
+      }
+
+      inputs.sampleFile.addEventListener('change', function (e) {
+        var files = e.target.files;
+        if (!files || files.length === 0) return;
+        setSampleFilename(files[0].name);
+      });
+
+      clearSampleBtn.addEventListener('click', function () {
+        inputs.sampleFile.value = '';
+        setSampleFilename('');
+      });
+
+      // Live clear errors on input
+      ['name', 'company', 'email', 'prevRef', 'partName', 'quantity', 'deliveryDate', 'material', 'partDesc'].forEach(function (key) {
+        inputs[key].addEventListener('input', function () {
+          clearFieldError(key);
+        });
+      });
+
+      // -------------------------------------------------------
+      // ONE-CLICK FICTIONAL EXAMPLES
+      // -------------------------------------------------------
+      // Example 1: 100 brackets with a drawing
+      exampleDrawingBtn.addEventListener('click', function () {
+        quotePreview.classList.add('hidden');
+        quoteForm.classList.remove('hidden');
+        quoteForm.reset();
+        updatePathUI('drawing');
+
+        inputs.name.value = 'Alex Mercer';
+        inputs.company.value = 'Foothills Industrial Equipment (Sample)';
+        inputs.email.value = 'alex.mercer@example.ca';
+        inputs.partName.value = 'Aluminum Mounting Brackets';
+        inputs.revision.value = 'Rev B';
+        inputs.quantity.value = '100';
+        inputs.material.value = '6061 Aluminum';
+        inputs.deliveryDate.value = getFutureDateISO(21);
+        inputs.notes.value = 'For an upcoming equipment assembly in Calgary.';
+        inputs.finish.value = 'Break all sharp edges';
+        inputs.inspection.value = '';
+        inputs.mtr.checked = false;
+        additionalReqsDetails.open = false;
+
+        setDrawingFilename('aluminum-bracket-rev-b.step');
+        setSampleFilename('');
+
+        showStatusBanner('Loaded fictional example: 100 aluminum brackets with a drawing (Rev B). Click “Preview Quote Request” to see the staff email.');
+      });
+
+      // Example 2: Replacement part with only a physical sample
+      exampleSampleBtn.addEventListener('click', function () {
+        quotePreview.classList.add('hidden');
+        quoteForm.classList.remove('hidden');
+        quoteForm.reset();
+        updatePathUI('sample');
+
+        inputs.name.value = 'Morgan Reid';
+        inputs.company.value = 'Chinook Maintenance Services (Sample)';
+        inputs.email.value = 'm.reid@example.ca';
+        inputs.partName.value = 'Replacement Conveyor Drive Hub';
+        inputs.quantity.value = '2';
+        inputs.materialNotSure.checked = true;
+        updateMaterialNotSureUI();
+        inputs.deliveryDate.value = getFutureDateISO(14);
+        inputs.partDesc.value = 'Worn machined metal hub (~95 mm OD, keyed center bore) pulled from an older conveyor unit. No original drawing available; we can drop off the physical sample at the shop for measurement.';
+        inputs.notes.value = 'Prefer to confirm material after the shop looks at the sample.';
+        inputs.finish.value = '';
+        inputs.inspection.value = '';
+        inputs.mtr.checked = false;
+        additionalReqsDetails.open = false;
+
+        setDrawingFilename('');
+        setSampleFilename('');
+
+        showStatusBanner('Loaded fictional example: replacement part with only a physical sample (no drawing). Click “Preview Quote Request” to inspect the email.');
+      });
+
+      resetFormBtn.addEventListener('click', function () {
+        var activePath = getSelectedPath();
+        quoteForm.reset();
+        setDrawingFilename('');
+        setSampleFilename('');
+        additionalReqsDetails.open = false;
+        updatePathUI(activePath);
+        hideStatusBanner();
+      });
+
+      // -------------------------------------------------------
+      // PATH-SPECIFIC VALIDATION
+      // -------------------------------------------------------
+      function validateForm() {
+        clearAllErrors();
+        var path = getSelectedPath();
+        var errors = [];
+
+        var nameVal = inputs.name.value.trim();
+        var companyVal = inputs.company.value.trim();
+        var emailVal = inputs.email.value.trim();
+        var quantityRaw = inputs.quantity.value.trim();
+        var quantityNum = Number(quantityRaw);
+        var deliveryDateVal = inputs.deliveryDate.value.trim();
+        var todayISO = getTodayISO();
+
+        // Shared required fields
+        if (!nameVal) {
+          setFieldError('name', 'Please enter your name.');
+          errors.push('Name is required.');
+        }
+
+        if (!companyVal) {
+          setFieldError('company', 'Please enter your company name.');
+          errors.push('Company is required.');
+        }
+
+        var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailVal) {
+          setFieldError('email', 'Please enter your work email.');
+          errors.push('Work email is required.');
+        } else if (!emailPattern.test(emailVal)) {
+          setFieldError('email', 'Please enter a valid work email address.');
+          errors.push('Work email must be a valid email address.');
+        }
+
+        if (!quantityRaw || !/^\d+$/.test(quantityRaw) || !Number.isInteger(quantityNum) || quantityNum < 1) {
+          setFieldError('quantity', 'Please enter a whole number of 1 or more (no decimals).');
+          errors.push('Quantity must be a whole number of at least 1.');
+        }
+
+        if (!deliveryDateVal) {
+          setFieldError('deliveryDate', 'Please select a target delivery date.');
+          errors.push('Target delivery date is required.');
+        } else if (deliveryDateVal < todayISO) {
+          setFieldError('deliveryDate', 'Target delivery date cannot be in the past. Please choose today or a future date.');
+          errors.push('Target delivery date cannot be in the past.');
+        }
+
+        // Path-specific required fields
+        if (path === 'drawing') {
+          if (!inputs.partName.value.trim()) {
+            setFieldError('partName', 'Please enter the part name.');
+            errors.push('Part name is required.');
+          }
+          if (!inputs.material.value.trim()) {
+            setFieldError('material', 'Please enter the material.');
+            errors.push('Material is required.');
+          }
+          if (!currentDrawingFilename) {
+            setFieldError('drawing', 'Please select a PDF, DXF, or STEP drawing file.');
+            errors.push('A drawing file is required on this path.');
+          }
+        } else if (path === 'sample') {
+          if (!inputs.partName.value.trim()) {
+            setFieldError('partName', 'Please enter a part name or short label.');
+            errors.push('Part name is required.');
+          }
+          if (!inputs.material.value.trim()) {
+            setFieldError('material', 'Please enter a material or check “Not sure.”');
+            errors.push('Material (or “Not sure”) is required.');
+          }
+          if (!inputs.partDesc.value.trim()) {
+            setFieldError('partDesc', 'Please describe the part or physical sample.');
+            errors.push('Part description is required on the sample/sketch path.');
+          }
+        } else if (path === 'reorder') {
+          if (!inputs.prevRef.value.trim()) {
+            setFieldError('prevRef', 'Please enter a previous quote number or part number.');
+            errors.push('Previous quote number or part number is required.');
+          }
+        }
+
+        if (errors.length > 0) {
+          errors.forEach(function (msg) {
+            var li = document.createElement('li');
+            li.textContent = msg;
+            formErrorList.appendChild(li);
+          });
+          formErrorSummary.classList.remove('hidden');
+          formErrorSummary.focus({ preventScroll: true });
+          formErrorSummary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return false;
+        }
+
+        return true;
+      }
+
+      function buildSubjectLine(data) {
+        var qtyStr = data.quantity.toLocaleString('en-CA');
+        if (data.path === 'drawing') {
+          var revPart = data.revision ? ', ' + data.revision : '';
+          return 'Quote request: ' + qtyStr + ' ' + data.partName + revPart;
+        }
+        if (data.path === 'sample') {
+          return 'Quote request (Sample/Sketch): ' + qtyStr + ' ' + data.partName;
+        }
+        return 'Reorder quote request: ' + qtyStr + ' pcs — Ref ' + data.prevRef;
+      }
+
+      function addEmailRow(label, value) {
+        var tr = document.createElement('tr');
+        var th = document.createElement('th');
+        th.textContent = label;
+        var td = document.createElement('td');
+        td.textContent = value;
+        tr.appendChild(th);
+        tr.appendChild(td);
+        emailSummaryTbody.appendChild(tr);
+      }
+
+      quoteForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideStatusBanner();
+
+        if (!validateForm()) return;
+
+        var path = getSelectedPath();
+        var finishVal = inputs.finish.value.trim();
+        var inspectionVal = inputs.inspection.value.trim();
+        var mtrRequested = inputs.mtr.checked;
+
+        var additionalLines = [];
+        if (finishVal) additionalLines.push('Finish notes: ' + finishVal);
+        if (inspectionVal) additionalLines.push('Inspection needs: ' + inspectionVal);
+        if (mtrRequested) additionalLines.push('Material test report: Requested (availability to be confirmed by shop)');
+
+        var isPhysicalSampleOnly = (path === 'sample' && !currentSampleFilename);
+
+        var data = {
+          path: path,
+          requestType: PATH_LABELS[path],
+          name: inputs.name.value.trim(),
+          company: inputs.company.value.trim(),
+          email: inputs.email.value.trim(),
+          partName: path === 'reorder' ? ('Reorder — ' + inputs.prevRef.value.trim()) : inputs.partName.value.trim(),
+          revision: path === 'drawing' ? inputs.revision.value.trim() : '',
+          prevRef: path === 'reorder' ? inputs.prevRef.value.trim() : '',
+          quantity: Number(inputs.quantity.value.trim()),
+          material: path === 'reorder' ? 'Per previous quote / drawing on file' : inputs.material.value.trim(),
+          deliveryDate: inputs.deliveryDate.value.trim(),
+          partDesc: path === 'sample' ? inputs.partDesc.value.trim() : '',
+          drawingFile: path === 'drawing' ? currentDrawingFilename : '',
+          sampleFile: path === 'sample' ? currentSampleFilename : '',
+          isPhysicalSampleOnly: isPhysicalSampleOnly,
+          notes: inputs.notes.value.trim(),
+          additionalLines: additionalLines
+        };
+
+        lastPreviewedQuote = data;
+
+        // Populate realistic email preview
+        emailFrom.textContent = data.name + ' <' + data.email + '> — ' + data.company;
+        emailSubject.textContent = buildSubjectLine(data);
+        emailSampleFollowup.classList.toggle('hidden', !data.isPhysicalSampleOnly);
+
+        emailSummaryTbody.innerHTML = '';
+        addEmailRow('Request type', data.requestType);
+        addEmailRow('Buyer', data.name + ' (' + data.company + ') · ' + data.email);
+
+        if (path === 'reorder') {
+          addEmailRow('Previous quote / part #', data.prevRef);
+        } else {
+          addEmailRow('Part name', data.partName + (data.revision ? ' (' + data.revision + ')' : ''));
+        }
+
+        addEmailRow('Quantity', data.quantity.toLocaleString('en-CA') + ' pcs');
+
+        if (path !== 'reorder') {
+          addEmailRow('Material', data.material);
+        }
+
+        addEmailRow('Target delivery date', formatDateReadable(data.deliveryDate));
+
+        if (path === 'drawing') {
+          addEmailRow('Drawing file', data.drawingFile + (data.revision ? ' · Revision: ' + data.revision : ''));
+        } else if (path === 'sample') {
+          addEmailRow(
+            'Drawing / Sample file',
+            data.sampleFile ? (data.sampleFile + ' (Photo / sketch attached)') : 'No drawing attached. Follow up about the sample.'
+          );
+        } else {
+          addEmailRow('Drawing', 'Existing drawing on file (not re-attached)');
+        }
+
+        // Description, Notes & Additional Requirements blocks
+        if (data.partDesc) {
+          emailDescText.textContent = data.partDesc;
+          emailDescBlock.classList.remove('hidden');
+        } else {
+          emailDescBlock.classList.add('hidden');
+        }
+
+        if (data.notes) {
+          emailNotesText.textContent = data.notes;
+          emailNotesBlock.classList.remove('hidden');
+        } else {
+          emailNotesBlock.classList.add('hidden');
+        }
+
+        if (data.additionalLines.length > 0) {
+          emailAdditionalText.textContent = data.additionalLines.join('\n');
+          emailAdditionalBlock.classList.remove('hidden');
+        } else {
+          emailAdditionalBlock.classList.add('hidden');
+        }
+
+        quoteForm.classList.add('hidden');
+        quotePreview.classList.remove('hidden');
+        quotePreview.focus({ preventScroll: true });
+        quotePreview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Edit Request returns to form without losing any entries
+      editQuoteBtn.addEventListener('click', function () {
+        quotePreview.classList.add('hidden');
+        quoteForm.classList.remove('hidden');
+        inputs.name.focus({ preventScroll: true });
+        quoteForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // -------------------------------------------------------
+      // 4. SHOP DASHBOARD DEMO (IN-MEMORY QUEUE, RESETS ON REFRESH)
+      // -------------------------------------------------------
+      var nextQuoteNumber = 1044;
+
+      var demoQueue = [
+        {
+          id: 'REQ-1043',
+          requestType: 'Drawing attached',
+          name: 'Priya Nair',
+          company: 'Prairie Flow Systems (Sample)',
+          email: 'p.nair@example.ca',
+          partName: 'Sensor Housing Flange (Rev C)',
+          quantity: 12,
+          material: '304 Stainless Steel',
+          deliveryDate: getFutureDateISO(16),
+          reference: 'sensor-housing-flange-r3.pdf · Rev C',
+          notes: 'Small prototype run to verify field fitment before finalizing drawings for a larger order.',
+          status: 'In Review',
+          shopNotes: 'Checking stainless stock size.'
+        },
+        {
+          id: 'REQ-1042',
+          requestType: 'Repeat / Reorder',
+          name: 'David Kowalski',
+          company: 'Bow Valley Controls (Sample)',
+          email: 'dkowalski@example.ca',
+          partName: 'Reorder — Q-2025-118 (Spacer Collar)',
+          quantity: 250,
+          material: 'Per previous quote / drawing on file',
+          deliveryDate: getFutureDateISO(30),
+          reference: 'Previous ref: Q-2025-118 (drawing on file)',
+          notes: 'Repeat production batch with standard mill finish to restock assembly inventory.',
+          status: 'Quote Ready',
+          shopNotes: 'Previous setup sheet located; ready to send manual quote.'
+        },
+        {
+          id: 'REQ-1041',
+          requestType: 'Sample or sketch',
+          name: 'Hannah Tremblay',
+          company: 'Chinook Automation (Sample)',
+          email: 'htremblay@example.ca',
+          partName: 'Actuator Base Plate',
+          quantity: 25,
+          material: 'Not sure',
+          deliveryDate: getFutureDateISO(19),
+          reference: 'No drawing attached. Follow up about the sample.',
+          notes: 'Rough dimensions ~150mm x 100mm x 12mm plate with four corner mounting holes. Physical sample available for drop-off.',
+          status: 'New',
+          shopNotes: ''
+        }
+      ];
+
+      var activeFilter = 'All';
+      var searchQuery = '';
+      var selectedRequestId = demoQueue[0].id;
+
+      var kpiTotal = document.getElementById('kpi-total');
+      var kpiNew = document.getElementById('kpi-new');
+      var kpiReview = document.getElementById('kpi-review');
+      var kpiReady = document.getElementById('kpi-ready');
+      var adminShowingCount = document.getElementById('admin-showing-count');
+      var adminTableBody = document.getElementById('admin-table-body');
+      var adminEmptyState = document.getElementById('admin-empty-state');
+      var filterBtns = document.querySelectorAll('.filter-btn');
+      var adminSearchInput = document.getElementById('admin-search-input');
+
+      var handoffBanner = document.getElementById('handoff-banner');
+      var handoffBannerText = document.getElementById('handoff-banner-text');
+      var dismissHandoffBtn = document.getElementById('dismiss-handoff-btn');
+
+      var inspId = document.getElementById('insp-id');
+      var inspType = document.getElementById('insp-type');
+      var inspPartName = document.getElementById('insp-part-name');
+      var inspCompany = document.getElementById('insp-company');
+      var inspStatusPill = document.getElementById('insp-status-pill');
+      var inspQuantity = document.getElementById('insp-quantity');
+      var inspMaterial = document.getElementById('insp-material');
+      var inspDelivery = document.getElementById('insp-delivery');
+      var inspBuyer = document.getElementById('insp-buyer');
+      var inspEmail = document.getElementById('insp-email');
+      var inspReference = document.getElementById('insp-reference');
+      var inspNotes = document.getElementById('insp-notes');
+      var inspShopNotes = document.getElementById('insp-shop-notes');
+      var inspSaveNotesBtn = document.getElementById('insp-save-notes-btn');
+      var inspSaveFeedback = document.getElementById('insp-save-feedback');
+      var statusToggleBtns = document.querySelectorAll('[data-set-status]');
+
+      dismissHandoffBtn.addEventListener('click', function () {
+        handoffBanner.classList.add('hidden');
+      });
+
+      function getStatusClass(status) {
+        if (status === 'New') return 'status-new';
+        if (status === 'In Review') return 'status-review';
+        return 'status-ready';
+      }
+
+      function updateKPIs() {
+        kpiTotal.textContent = String(demoQueue.length);
+        kpiNew.textContent = String(demoQueue.filter(function (r) { return r.status === 'New'; }).length);
+        kpiReview.textContent = String(demoQueue.filter(function (r) { return r.status === 'In Review'; }).length);
+        kpiReady.textContent = String(demoQueue.filter(function (r) { return r.status === 'Quote Ready'; }).length);
+      }
+
+      function showSaveFeedback() {
+        inspSaveFeedback.style.opacity = '1';
+        setTimeout(function () {
+          inspSaveFeedback.style.opacity = '0';
+        }, 2000);
+      }
+
+      function renderInspector(req) {
+        if (!req) return;
+        inspId.textContent = req.id;
+        inspType.textContent = req.requestType;
+        inspPartName.textContent = req.partName;
+        inspCompany.textContent = req.company;
+
+        inspStatusPill.textContent = req.status;
+        inspStatusPill.className = 'status-badge ' + getStatusClass(req.status);
+
+        inspQuantity.textContent = req.quantity.toLocaleString('en-CA') + ' pcs';
+        inspMaterial.textContent = req.material;
+        inspDelivery.textContent = formatDateReadable(req.deliveryDate);
+        inspBuyer.textContent = req.name;
+        inspEmail.textContent = req.email;
+        inspReference.textContent = req.reference;
+        inspNotes.textContent = req.notes || 'No additional notes provided.';
+        inspShopNotes.value = req.shopNotes || '';
+
+        statusToggleBtns.forEach(function (btn) {
+          var isCurrent = btn.getAttribute('data-set-status') === req.status;
+          btn.classList.toggle('is-current', isCurrent);
+          btn.setAttribute('aria-pressed', String(isCurrent));
+        });
+      }
+
+      function renderShopDashboard() {
+        updateKPIs();
+
+        var q = searchQuery.trim().toLowerCase();
+        var filtered = demoQueue.filter(function (req) {
+          var statusOk = activeFilter === 'All' || req.status === activeFilter;
+          var searchOk = !q || (
+            req.id.toLowerCase().indexOf(q) !== -1 ||
+            req.requestType.toLowerCase().indexOf(q) !== -1 ||
+            req.partName.toLowerCase().indexOf(q) !== -1 ||
+            req.company.toLowerCase().indexOf(q) !== -1 ||
+            req.name.toLowerCase().indexOf(q) !== -1 ||
+            req.material.toLowerCase().indexOf(q) !== -1 ||
+            req.reference.toLowerCase().indexOf(q) !== -1
+          );
+          return statusOk && searchOk;
+        });
+
+        adminShowingCount.textContent = 'Showing ' + filtered.length + ' of ' + demoQueue.length;
+        adminTableBody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          adminEmptyState.classList.remove('hidden');
+          return;
+        }
+        adminEmptyState.classList.add('hidden');
+
+        var selected = filtered.find(function (r) { return r.id === selectedRequestId; }) || filtered[0];
+        selectedRequestId = selected.id;
+
+        filtered.forEach(function (req) {
+          var tr = document.createElement('tr');
+          if (req.id === selectedRequestId) {
+            tr.classList.add('is-selected');
+          }
+          tr.setAttribute('tabindex', '0');
+
+          tr.innerHTML =
+            '<td>' +
+              '<div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--orange);">' + escapeHtml(req.id) + '</div>' +
+              '<div style="font-weight: 700; color: var(--navy-900); margin-top: 2px;">' + escapeHtml(req.partName) + '</div>' +
+              '<div style="font-family: var(--font-mono); font-size: 11px; color: var(--steel-500); margin-top: 3px; word-break: break-all;">' + escapeHtml(req.reference) + '</div>' +
+            '</td>' +
+            '<td><span class="type-badge">' + escapeHtml(req.requestType) + '</span></td>' +
+            '<td>' +
+              '<div style="font-weight: 600; color: var(--navy-900);">' + escapeHtml(req.name) + '</div>' +
+              '<div style="font-size: 12px; color: var(--steel-500); margin-top: 2px;">' + escapeHtml(req.company) + '</div>' +
+            '</td>' +
+            '<td>' +
+              '<div style="font-family: var(--font-mono); font-weight: 700; color: var(--navy-900);">' + req.quantity.toLocaleString('en-CA') + ' pcs</div>' +
+              '<div style="font-size: 12px; color: var(--steel-500); margin-top: 2px;">' + escapeHtml(req.material) + '</div>' +
+            '</td>' +
+            '<td style="text-align: right; white-space: nowrap;">' +
+              '<span class="status-badge ' + getStatusClass(req.status) + '">' + escapeHtml(req.status) + '</span>' +
+            '</td>';
+
+          function onSelect() {
+            selectedRequestId = req.id;
+            renderShopDashboard();
+          }
+
+          tr.addEventListener('click', onSelect);
+          tr.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelect();
+            }
+          });
+
+          adminTableBody.appendChild(tr);
+        });
+
+        renderInspector(selected);
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+          renderShopDashboard();
+        });
+      });
+
+      adminSearchInput.addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        renderShopDashboard();
+      });
+
+      statusToggleBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = demoQueue.find(function (r) { return r.id === selectedRequestId; });
+          if (!target) return;
+          target.status = btn.getAttribute('data-set-status');
+          renderShopDashboard();
+          showSaveFeedback();
+        });
+      });
+
+      inspSaveNotesBtn.addEventListener('click', function () {
+        var target = demoQueue.find(function (r) { return r.id === selectedRequestId; });
+        if (!target) return;
+        target.shopNotes = inspShopNotes.value.trim();
+        showSaveFeedback();
+      });
+
+      // Simulated Handoff from Email Preview -> Shop Dashboard Demo
+      simulateHandoffBtn.addEventListener('click', function () {
+        if (!lastPreviewedQuote) return;
+
+        var q = lastPreviewedQuote;
+        var newId = 'REQ-' + (nextQuoteNumber++);
+
+        var refText = '';
+        if (q.path === 'drawing') {
+          refText = q.drawingFile + (q.revision ? ' · ' + q.revision : '');
+        } else if (q.path === 'sample') {
+          refText = q.sampleFile ? (q.sampleFile + ' (Photo / sketch)') : 'No drawing attached. Follow up about the sample.';
+        } else {
+          refText = 'Previous ref: ' + q.prevRef + ' (drawing on file)';
+        }
+
+        var combinedNotes = [];
+        if (q.partDesc) combinedNotes.push('Description: ' + q.partDesc);
+        if (q.notes) combinedNotes.push('Notes: ' + q.notes);
+        if (q.additionalLines.length > 0) {
+          combinedNotes.push('Additional requirements:\n' + q.additionalLines.join('\n'));
+        }
+
+        demoQueue.unshift({
+          id: newId,
+          requestType: q.requestType,
+          name: q.name,
+          company: q.company,
+          email: q.email,
+          partName: q.partName + (q.revision ? ' (' + q.revision + ')' : ''),
+          quantity: q.quantity,
+          material: q.material,
+          deliveryDate: q.deliveryDate,
+          reference: refText,
+          notes: combinedNotes.join('\n\n') || 'No additional notes provided.',
+          status: 'New',
+          shopNotes: ''
+        });
+
+        selectedRequestId = newId;
+        activeFilter = 'All';
+        searchQuery = '';
+        adminSearchInput.value = '';
+        filterBtns.forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-filter') === 'All');
+        });
+
+        handoffBannerText.textContent = 'Added ' + newId + ' (' + q.requestType + ' — ' + q.partName + ') to the in-memory Shop Dashboard queue. Refreshing the page resets all changes.';
+        handoffBanner.classList.remove('hidden');
+
+        window.location.hash = '#shop-dashboard';
+      });
+
+      // -------------------------------------------------------
+      // 5. INITIALIZE
+      // -------------------------------------------------------
+      updatePathUI('drawing');
+      renderRoute(false);
+    })();
+  </script>
+</body>
+</html>
